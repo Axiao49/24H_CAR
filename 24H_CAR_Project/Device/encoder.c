@@ -6,6 +6,7 @@
 #include "stdlib.h"
 
 #include "encoder.h"
+#include "params.h"
 #include "motor.h"
 #include "uart.h"//
 

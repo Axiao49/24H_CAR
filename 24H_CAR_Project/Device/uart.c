@@ -1,5 +1,6 @@
 #include "main.h"
 
+#include "params.h"
 #include "motor.h"//测试串口
 #include "uart.h"
 #include <string.h>

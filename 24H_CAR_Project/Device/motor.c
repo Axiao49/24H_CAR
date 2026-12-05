@@ -2,6 +2,7 @@
 #include "stdlib.h"
 #include "tim.h"
 #include "motor.h"
+#include "params.h"
 
 int Motor_L_Pwm_Ccr=0;
 int Motor_R_Pwm_Ccr=0;

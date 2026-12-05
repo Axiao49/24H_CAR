@@ -5,7 +5,7 @@
 #include "bsp_font.h"
 #include "bsp_oled.h"
 
-#include "motor.h"//测试
+#include "params.h"
 #include "encoder.h"//测试
 
 

@@ -35,6 +35,8 @@
 #include "oled.h"
 #include "uart.h"
 
+#include "params.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
