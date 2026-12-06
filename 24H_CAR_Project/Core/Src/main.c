@@ -114,13 +114,21 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  Motor_Set(MOTORA,50);
-  HAL_Delay(2000);
-  Motor_Set(MOTORA,0);
-  HAL_Delay(2000);
+   HAL_GPIO_WritePin(BEE_GPIO_Port, BEE_Pin, GPIO_PIN_RESET);
+   HAL_Delay(500);
+   HAL_GPIO_WritePin(BEE_GPIO_Port, BEE_Pin, GPIO_PIN_SET);
+   HAL_Delay(500);
+   Motor_Set(MOTORA,50);
+   HAL_Delay(2000);
+   Motor_Set(MOTORA,0);
+   HAL_Delay(2000);
+   Motor_Set(MOTORB,50);
+   HAL_Delay(2000);
+   Motor_Set(MOTORB,0);
+   HAL_Delay(2000);
   while (1)
   {
-    
+     Data_Analyse();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
