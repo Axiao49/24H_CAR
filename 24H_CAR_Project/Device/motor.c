@@ -68,14 +68,14 @@ void Motor_Set(int motor, int speed)
 
         if(speed>0)
         {
-            HAL_GPIO_WritePin(MOTOR_R_IN1_PORT,MOTOR_R_IN1_PIN,GPIO_PIN_SET);
-            HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_RESET);
+            HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_SET);
+            HAL_GPIO_WritePin(MOTOR_R_IN1_PORT,MOTOR_R_IN1_PIN,GPIO_PIN_RESET);
 
         }
         else if(speed<0)
         {
-            HAL_GPIO_WritePin(MOTOR_R_IN1_PORT,MOTOR_R_IN1_PIN,GPIO_PIN_RESET);
-            HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_SET);
+            HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_RESET);
+            HAL_GPIO_WritePin(MOTOR_R_IN1_PORT,MOTOR_R_IN1_PIN,GPIO_PIN_SET);
 
         }
         else

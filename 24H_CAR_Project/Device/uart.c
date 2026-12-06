@@ -64,7 +64,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     
         }
 
-        HAL_UART_Receive_IT(&huart_bluetooth,(uint8_t*)&rx_data,1);
+        HAL_UART_Receive_IT(&huart_bluetooth,(uint8_t*)&rx_data,1);//再次开启接收中断
 
 
     }
@@ -82,12 +82,12 @@ void Data_Analyse(void)
     if(rxfin_flag==1)
     {
         
-
+        //这里很多是测试代码，核心是T1~4,STOP避险
         if(strcmp(rx_buffer,"GO")==0)
         {
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"ok\n",3);
-            Motor_Set(MOTORA,50);//此代码为测试代码，25%速度目前代码可能不转
-            Motor_Set(MOTORB,50);//此代码为测试代码，25%速度目前代码可能不转
+            Motor_Set(MOTORA,50);
+            Motor_Set(MOTORB,50);
         }
         else if(strcmp(rx_buffer,"T1")==0)
         {
