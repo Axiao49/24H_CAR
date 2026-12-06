@@ -32,7 +32,7 @@
 /*电机转一圈的脉冲数*/
 #define ENCODER_Lines 11.0f
 /*电机减速比*/
-#define ENCODER_Ratio 30.0f
+#define ENCODER_Ratio 10.0f
 /*轮子转一圈的脉冲数=电机转一圈脉冲数*减速比*4(编码器四倍频)*/
 #define ENCODER_PerRound_Pulse (ENCODER_Lines*ENCODER_Ratio*4)
 
