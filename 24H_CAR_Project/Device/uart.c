@@ -84,9 +84,9 @@ void Data_Analyse(void)
         //这里很多是测试代码，核心是T1~4,STOP避险
         if(strcmp(rx_buffer,"GO")==0)
         {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"ok\n",3);
-            Motor_Set(MOTORA,50);
-            Motor_Set(MOTORB,50);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"GO,OK\n",6);
+            Motor_Set(MOTORA,25);
+            Motor_Set(MOTORB,25);
         }
         else if(strcmp(rx_buffer,"T1")==0)
         {
@@ -107,14 +107,18 @@ void Data_Analyse(void)
         else if(strcmp(rx_buffer,"HALF")==0)
         {
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"HALF,OK\n",8);
+            Motor_Set(MOTORA,50);
+            Motor_Set(MOTORB,50);
         }
         else if(strcmp(rx_buffer,"MAX")==0)
         {
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"MAX,OK\n",7);
+            Motor_Set(MOTORA,100);
+            Motor_Set(MOTORB,100);
         }
         else if(strcmp(rx_buffer,"STOP")==0)
         {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"STOP,OK\n",8);Motor_Set(MOTORA,50);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"STOP,OK\n",8);
             Motor_Set(MOTORA,0);
             Motor_Set(MOTORB,0);
         }
