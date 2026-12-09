@@ -3,6 +3,6 @@
 
 #include "main.h"
 
-
+char *gray_data_read(UART_HandleTypeDef *huart);
 
 #endif
