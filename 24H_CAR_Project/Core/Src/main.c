@@ -34,8 +34,11 @@
 #include "motor.h"
 #include "oled.h"
 #include "uart.h"
+#include "gray.h"
 
 #include "params.h"
+#include <stdio.h>
+#include <string.h>
 
 /* USER CODE END Includes */
 
@@ -57,7 +60,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+uint32_t Uart_BT_Tick=0,Encoder_Tick=0,now=0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -118,6 +121,27 @@ int main(void)
   while (1)
   {
      Data_Analyse();
+     now=HAL_GetTick();
+
+     /* 每 10ms 更新一次编码器速度，与 ENCODER_PulseTime=0.01f  对应 */
+     if(now-Encoder_Tick>=10)
+     {
+         Encoder_Tick=now;
+         Encoder_Data_Update();
+     }
+
+     /* 每 1 秒回传一次灰度 + 左右轮速度 */
+     if(now-Uart_BT_Tick>=1000)
+     {
+         Uart_BT_Tick=now;
+         char *gray = gray_data_read(&huart_bluetooth);
+         int l = (int)(Encoder_Speed_Get(MOTORA));
+         int r = -(int)(Encoder_Speed_Get(MOTORB));//注意正负号
+         static char buf[32];
+         sprintf(buf, "%s,L:%d,R:%d\r\n", gray, l, r);
+         HAL_UART_Transmit_IT(&huart_bluetooth, (uint8_t *)buf, strlen(buf));
+     }
+    
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
