@@ -2,7 +2,10 @@
 #include "i2c.h"
 #include "params.h"
 
-
+#include "uart.h"
+#include <stdio.h>
+#include <string.h>
+#include "stdlib.h"
 
 uint8_t mpudata_buffer [14]={0};//接收数据的数组
 int8_t mpuRe_fin=0;//接收完成标志位
@@ -78,5 +81,14 @@ void MPU_RawData(void)
 }
 
 
+void mpu_test(void)
+{
+    MPU_RawData();
+    char buffer[100]={0};
+    sprintf(buffer,"Accel_X:%d,Accel_Y:%d,Accel_Z:%d",Accel_X,Accel_Y,Accel_Z);
+    HAL_UART_Transmit(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer),1000);
 
 
+    sprintf(buffer,"Gyro_X:%d,Gyro_Y:%d,Gyro_Z:%d",Gyro_X,Gyro_Y,Gyro_Z);
+    HAL_UART_Transmit(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer),1000);
+}
