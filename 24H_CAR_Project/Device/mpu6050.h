@@ -3,6 +3,6 @@
 
 #include "main.h"
 
-
-
+void MPU_Init(void);
+void mpu_test(void);
 #endif

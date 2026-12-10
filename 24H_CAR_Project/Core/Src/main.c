@@ -33,6 +33,7 @@
 
 #include "encoder.h"
 #include "motor.h"
+#include "mpu6050.h"
 #include "oled.h"
 #include "uart.h"
 #include "gray.h"
@@ -62,6 +63,8 @@
 
 /* USER CODE BEGIN PV */
 uint32_t Uart_BT_Tick=0,Encoder_Tick=0,now=0;
+uint32_t Mpu_Tick=0;
+// uint32_t Gray_Tick=0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -116,6 +119,7 @@ int main(void)
   OLED_Init();
   bsp_motor_pwm_Init();
   BlueTooth_Init();
+  MPU_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -145,6 +149,15 @@ int main(void)
          HAL_UART_Transmit_IT(&huart_bluetooth, (uint8_t *)buf, strlen(buf));
      }
     
+     if(now-Mpu_Tick>=20)
+     {
+      mpu_test();
+     }
+ 
+    //  if(now-Gray_Tick>=20)
+    //  {
+    //   gray_test();
+    //  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
