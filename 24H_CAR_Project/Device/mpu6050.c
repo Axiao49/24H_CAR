@@ -1,3 +1,75 @@
 #include "main.h"
+#include "i2c.h"
+#include "params.h"
+
+
+
+uint8_t mpudata_buffer [14]={0};
+int8_t mpuRe_fin=0;
+int16_t Accel_X=0,Accel_Y=0,Accel_Z=0;
+int16_t temp=0;
+int16_t Gyro_X=0,Gyro_Y=0,Gyro_Z=0;
+
+void MPU_Init(void)
+{
+    
+    uint8_t data=0x01;
+    HAL_I2C_Mem_Write(&MPU6050_I2C,MPU6050_ADDR,MPU6050_PWR_MGMT_1,1,&data,1,20);
+    data=0X03;
+    HAL_I2C_Mem_Write(&MPU6050_I2C,MPU6050_ADDR,MPU6050_CONFIG,1,&data,1,20);
+    data=0X04;
+    HAL_I2C_Mem_Write(&MPU6050_I2C,MPU6050_ADDR,MPU6050_SMPLRT_DIV,1,&data,1,20);
+    data=0x18;
+    HAL_I2C_Mem_Write(&MPU6050_I2C,MPU6050_ADDR,MPU6050_GYRO_CONFIG,1,&data,1,20);//+-2000°每秒
+    data=0x00;
+    HAL_I2C_Mem_Write(&MPU6050_I2C,MPU6050_ADDR,MPU6050_ACCEL_CONFIG,1,&data,1,20);//+-2g
+
+}
+
+
+
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if(htim->Instance == TIM2)
+    {
+        if(mpuRe_fin==0)
+        {
+            HAL_I2C_Mem_Read_DMA(&MPU6050_I2C,MPU6050_ADDR,MPU6050_ACCEL_XOUT_H,1,mpudata_buffer,14);
+        }
+
+    }
+
+}
+
+void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
+{
+
+    if(hi2c==&MPU6050_I2C)
+    {
+        mpuRe_fin=1;
+    }
+
+}
+
+
+void MPU_RawData(void)
+{
+
+    if(mpuRe_fin==1)
+    {
+        Accel_X=(int16_t)(mpudata_buffer [0]<<8 )| mpudata_buffer [1];
+        Accel_Y=(int16_t)(mpudata_buffer [2]<<8 )| mpudata_buffer [3];
+        Accel_Z=(int16_t)(mpudata_buffer [4]<<8 )| mpudata_buffer [5];
+        Gyro_X=(int16_t)(mpudata_buffer [8]<<8 )| mpudata_buffer [9];
+        Gyro_Y=(int16_t)(mpudata_buffer [10]<<8 )| mpudata_buffer [11];
+        Gyro_Z=(int16_t)(mpudata_buffer [12]<<8 )| mpudata_buffer [13];
+        mpuRe_fin=0;
+
+    }
+
+}
+
+
 
 

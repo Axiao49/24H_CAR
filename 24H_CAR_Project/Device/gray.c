@@ -1,4 +1,45 @@
 #include "main.h"
+#include "params.h"
+
+volatile uint8_t PinState [8]={0};//用数组接收灰度传感器各个引脚的状态
+
+
+/*函数：获取灰度引脚状态*/
+void Gray_PinState_Get(void)
+{
+
+    PinState [0]=HAL_GPIO_ReadPin(D1_Port,D1);
+    PinState [1]=HAL_GPIO_ReadPin(D2_Port,D2);
+    PinState [2]=HAL_GPIO_ReadPin(D3_Port,D3);
+    PinState [3]=HAL_GPIO_ReadPin(D4_Port,D4);
+    PinState [4]=HAL_GPIO_ReadPin(D5_Port,D5);
+    PinState [5]=HAL_GPIO_ReadPin(D6_Port,D6);
+    PinState [6]=HAL_GPIO_ReadPin(D7_Port,D7);
+    PinState [7]=HAL_GPIO_ReadPin(D8_Port,D8);
+
+}
+
+
+/*函数：将灰度传感器数据拼接成一个数据，方便后续判断*/
+/*输出：灰度传感器八个引脚状态拼接而成的数据*/
+uint8_t Gray_Data_Get(void)
+{
+    Gray_PinState_Get();
+
+    uint8_t data =0;
+
+    for(int i=0;i<8;i++)
+    {
+        if(PinState [i] == 1)
+        {
+            data |= (PinState [i] <<i);
+        }
+
+    }
+
+    return data;
+
+}
 
 
 

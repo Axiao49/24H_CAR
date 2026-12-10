@@ -3,6 +3,6 @@
 
 #include "main.h"
 
-
+uint8_t Gray_Data_Get(void);
 
 #endif
