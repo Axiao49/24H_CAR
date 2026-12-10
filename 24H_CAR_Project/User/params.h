@@ -55,28 +55,28 @@
 /*Device - Gray*/
 /*灰度传感器 D1-8 引脚*/
 #define D1_Port GPIOB
-#define D1 GPIO_PIN_5
+#define D1_Pin GPIO_PIN_5
 
 #define D2_Port GPIOA
-#define D2 GPIO_PIN_1
+#define D2_Pin GPIO_PIN_1
 
 #define D3_Port GPIOA
-#define D3 GPIO_PIN_2
+#define D3_Pin GPIO_PIN_2
 
 #define D4_Port GPIOA
-#define D4 GPIO_PIN_3
+#define D4_Pin GPIO_PIN_3
 
 #define D5_Port GPIOA
-#define D5 GPIO_PIN_4
+#define D5_Pin GPIO_PIN_4
 
 #define D6_Port GPIOA
-#define D6 GPIO_PIN_5
+#define D6_Pin GPIO_PIN_5
 
 #define D7_Port GPIOB
-#define D7 GPIO_PIN_0
+#define D7_Pin GPIO_PIN_0
 
 #define D8_Port GPIOB
-#define D8 GPIO_PIN_1
+#define D8_Pin GPIO_PIN_1
 
 
 /*Device - mpu6050*/

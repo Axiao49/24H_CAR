@@ -43,14 +43,14 @@ char *gray_data_read(UART_HandleTypeDef *huart)
 void Gray_PinState_Get(void)
 {
 
-    PinState [0]=HAL_GPIO_ReadPin(D1_Port,D1);
-    PinState [1]=HAL_GPIO_ReadPin(D2_Port,D2);
-    PinState [2]=HAL_GPIO_ReadPin(D3_Port,D3);
-    PinState [3]=HAL_GPIO_ReadPin(D4_Port,D4);
-    PinState [4]=HAL_GPIO_ReadPin(D5_Port,D5);
-    PinState [5]=HAL_GPIO_ReadPin(D6_Port,D6);
-    PinState [6]=HAL_GPIO_ReadPin(D7_Port,D7);
-    PinState [7]=HAL_GPIO_ReadPin(D8_Port,D8);
+    PinState [0]=HAL_GPIO_ReadPin(D1_Port,D1_Pin);
+    PinState [1]=HAL_GPIO_ReadPin(D2_Port,D2_Pin);
+    PinState [2]=HAL_GPIO_ReadPin(D3_Port,D3_Pin);
+    PinState [3]=HAL_GPIO_ReadPin(D4_Port,D4_Pin);
+    PinState [4]=HAL_GPIO_ReadPin(D5_Port,D5_Pin);
+    PinState [5]=HAL_GPIO_ReadPin(D6_Port,D6_Pin);
+    PinState [6]=HAL_GPIO_ReadPin(D7_Port,D7_Pin);
+    PinState [7]=HAL_GPIO_ReadPin(D8_Port,D8_Pin);
 
 }
 
