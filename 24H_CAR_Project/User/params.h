@@ -3,6 +3,8 @@
 
 #include "main.h"
 
+
+
 /*Device - motor*/
 /*电机A驱动左轮*/
 #define MOTORA 1
@@ -27,7 +29,6 @@
 
 
 
-
 /*Device - encoder*/
 /*电机转一圈的脉冲数*/
 #define ENCODER_Lines 11.0f
@@ -49,6 +50,66 @@
 /*Device - uart*/
 #define Buffer_Size 50
 #define huart_bluetooth huart1
+
+
+/*Device - Gray*/
+/*灰度传感器 D1-8 引脚*/
+#define D1_Port GPIOB
+#define D1_Pin GPIO_PIN_5
+
+#define D2_Port GPIOA
+#define D2_Pin GPIO_PIN_1
+
+#define D3_Port GPIOA
+#define D3_Pin GPIO_PIN_2
+
+#define D4_Port GPIOA
+#define D4_Pin GPIO_PIN_3
+
+#define D5_Port GPIOA
+#define D5_Pin GPIO_PIN_4
+
+#define D6_Port GPIOA
+#define D6_Pin GPIO_PIN_5
+
+#define D7_Port GPIOB
+#define D7_Pin GPIO_PIN_0
+
+#define D8_Port GPIOB
+#define D8_Pin GPIO_PIN_1
+
+
+/*Device - mpu6050*/
+/*MPU6050 I2C*/
+#define MPU6050_I2C hi2c1
+/*MPU6050地址*/
+#define	MPU6050_ADDR 0XD0
+/*有关 电源管理（休眠模式） 的地址*/
+#define	MPU6050_PWR_MGMT_1		0x6B
+/*设置 采样频率 地址*/
+#define	MPU6050_SMPLRT_DIV		0x19
+/*设置 数字滤波 地址*/
+#define	MPU6050_CONFIG			0x1A
+/*设置 角速度量程 地址*/
+#define	MPU6050_GYRO_CONFIG		0x1B
+/*设置 重力加速度量程 地址*/
+#define	MPU6050_ACCEL_CONFIG	0x1C
+/*读取 加速度计、 温度计 和 陀螺仪 数据的寄存器地址*/
+#define	MPU6050_ACCEL_XOUT_H	0x3B
+#define	MPU6050_ACCEL_XOUT_L	0x3C
+#define	MPU6050_ACCEL_YOUT_H	0x3D
+#define	MPU6050_ACCEL_YOUT_L	0x3E
+#define	MPU6050_ACCEL_ZOUT_H	0x3F
+#define	MPU6050_ACCEL_ZOUT_L	0x40
+#define	MPU6050_TEMP_OUT_H		0x41
+#define	MPU6050_TEMP_OUT_L		0x42
+#define	MPU6050_GYRO_XOUT_H		0x43
+#define	MPU6050_GYRO_XOUT_L		0x44
+#define	MPU6050_GYRO_YOUT_H		0x45
+#define	MPU6050_GYRO_YOUT_L		0x46
+#define	MPU6050_GYRO_ZOUT_H		0x47
+#define	MPU6050_GYRO_ZOUT_L		0x48
+
 
 
 #endif
