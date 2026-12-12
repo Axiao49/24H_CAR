@@ -34,7 +34,8 @@ volatile float Speed_R=0;
 volatile float Distance_L=0;
 volatile float Distance_R=0;
 
-
+// //设立数组，接收所有要打印的数据
+// static char buffer[100]={0};
 
 /*函数：更新编码器数据*/
 void Encoder_Data_Update(void)
@@ -110,7 +111,7 @@ float Encoder_Speed_Get(int Motor)
     }
 
     //输入值错误
-    return -999;
+    return 0;
 }
 
 /*函数：获取行走里程（还未能识别方向）*/
@@ -128,47 +129,40 @@ float Encoder_Distance_Get(int Motor)
     }
 
     //输入值错误
-    return -999;
+    return 0;
 }
 
 /*函数：编码器功能测试，包含测量减速比*/
-void Encoder_Test(void)
-{
-    while(1)
-    {
-        //更新数据
-        Encoder_Data_Update();
-
-        // //获取左右轮子总脉冲数（测量轮子转一圈的脉冲数，需搭配 函数 Encoder_Data_Clear使用）
-        // int total_encoderL=(int16_t)__HAL_TIM_GET_COUNTER(&htim3);
-        // int total_encoderR=(int16_t)__HAL_TIM_GET_COUNTER(&htim4);
-
-        //获取速度/里程数据
-        float speedA=Encoder_Speed_Get(MOTORA);
-        float speedB=Encoder_Speed_Get(MOTORB);
-        float distanceA=Encoder_Distance_Get(MOTORA);
-        float distanceB=Encoder_Distance_Get(MOTORB);
-
-        //设立数组，接收所有要打印的数据
-        char buffer[100]={0};
-
+// void Encoder_Test(void)
+// {
 
         
-        // //将数据传入数组（测量车轮转一圈的脉冲数）
-        // sprintf(buffer,"total_encoderL:%d,total_encoderR:%d",total_encoderL,total_encoderR);
+
+//         //获取左右轮子总脉冲数（测量轮子转一圈的脉冲数，需搭配 函数 Encoder_Data_Clear使用）
+//         int total_encoderL=(int16_t)__HAL_TIM_GET_COUNTER(&htim3);
+//         int total_encoderR=(int16_t)__HAL_TIM_GET_COUNTER(&htim4);
+
+//         获取速度/里程数据
+//         float speedA=Encoder_Speed_Get(MOTORA);
+//         float speedB=Encoder_Speed_Get(MOTORB);
+//         float distanceA=Encoder_Distance_Get(MOTORA);
+//         float distanceB=Encoder_Distance_Get(MOTORB);
+
+       
         
-        // //向串口传输
-        // HAL_UART_Transmit(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer),1000);
-
-
-        //将数据传入数组（测试编码器运行）
-        sprintf(buffer,"speedA:%.2f,speedB:%.2f,distanceA:%.2f,distanceB:%.2f",speedA,speedB,distanceA,distanceB);
+//         //将数据传入数组（测量车轮转一圈的脉冲数）
+//         sprintf(buffer,"total_encoderL:%d,  total_encoderR:%d\r\n",total_encoderL,total_encoderR);
         
-        //向串口传输
-        HAL_UART_Transmit(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer),1000);
+//         //向串口传输
+//         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer));
 
-        HAL_Delay(10);
-    }
-}
+
+//         将数据传入数组（测试编码器运行）
+//         sprintf(buffer,"speedA:%.2f,speedB:%.2f,distanceA:%.2f,distanceB:%.2f",speedA,speedB,distanceA,distanceB);
+//         sprintf(buffer,"speedA:%d.%02d, speedB:%d.%02d\r\n, distanceA:%d.%02d, distanceB:%d.%02d\r\n",(int)speedA,(int)(speedA*100)%100,(int)speedB,(int)(speedB*100)%100,(int)distanceA,(int)(distanceA*100)%100,(int)distanceB,(int)(distanceB*100)%100);
+//         向串口传输
+//         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer));
+
+// }
 
 

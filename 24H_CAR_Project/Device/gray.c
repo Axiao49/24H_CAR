@@ -80,10 +80,3 @@ uint8_t Gray_Data_Get(void)
     return data;
 }
 
-void gray_test(void)
-{
-    uint8_t Gray_Data_Get();
-    uint8_t data =Gray_Data_Get();
-    HAL_UART_Transmit(&huart_bluetooth,&data,1,20);
-
-}

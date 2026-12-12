@@ -9,9 +9,18 @@
 
 uint8_t mpudata_buffer [14]={0};//接收数据的数组
 int8_t mpuRe_fin=0;//接收完成标志位
-int16_t Accel_X=0,Accel_Y=0,Accel_Z=0;
-int16_t temp=0;
-int16_t Gyro_X=0,Gyro_Y=0,Gyro_Z=0;
+
+typedef struct 
+{
+    int16_t Accel_X;
+    int16_t Accel_Y;
+    int16_t Accel_Z;
+    int16_t temp;
+    int16_t Gyro_X;
+    int16_t Gyro_Y;
+    int16_t Gyro_Z;
+}MPUD;
+MPUD Mpu_Data={0}; 
 
 /*函数：初始化MPU6050*/
 void MPU_Init(void)
@@ -68,27 +77,19 @@ void MPU_RawData(void)
 
     if(mpuRe_fin==1)
     {
-        Accel_X=(int16_t)(mpudata_buffer [0]<<8 )| mpudata_buffer [1];
-        Accel_Y=(int16_t)(mpudata_buffer [2]<<8 )| mpudata_buffer [3];
-        Accel_Z=(int16_t)(mpudata_buffer [4]<<8 )| mpudata_buffer [5];
-        Gyro_X=(int16_t)(mpudata_buffer [8]<<8 )| mpudata_buffer [9];
-        Gyro_Y=(int16_t)(mpudata_buffer [10]<<8 )| mpudata_buffer [11];
-        Gyro_Z=(int16_t)(mpudata_buffer [12]<<8 )| mpudata_buffer [13];
-        mpuRe_fin=0;
+        Mpu_Data.Accel_X=(int16_t)(mpudata_buffer [0]<<8 )| mpudata_buffer [1];
+        Mpu_Data.Accel_Y=(int16_t)(mpudata_buffer [2]<<8 )| mpudata_buffer [3];
+        Mpu_Data.Accel_Z=(int16_t)(mpudata_buffer [4]<<8 )| mpudata_buffer [5];
+        Mpu_Data.Gyro_X=(int16_t)(mpudata_buffer [8]<<8 )| mpudata_buffer [9];
+        Mpu_Data.Gyro_Y=(int16_t)(mpudata_buffer [10]<<8 )| mpudata_buffer [11];
+        Mpu_Data.Gyro_Z=(int16_t)(mpudata_buffer [12]<<8 )| mpudata_buffer [13];
 
+        mpuRe_fin=0;
+        
     }
 
+    
 }
 
 
-void mpu_test(void)
-{
-    MPU_RawData();
-    char buffer[100]={0};
-    sprintf(buffer,"Accel_X:%d,Accel_Y:%d,Accel_Z:%d",Accel_X,Accel_Y,Accel_Z);
-    HAL_UART_Transmit(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer),1000);
 
-
-    sprintf(buffer,"Gyro_X:%d,Gyro_Y:%d,Gyro_Z:%d",Gyro_X,Gyro_Y,Gyro_Z);
-    HAL_UART_Transmit(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer),1000);
-}

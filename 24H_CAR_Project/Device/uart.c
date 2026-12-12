@@ -2,6 +2,7 @@
 
 #include "params.h"
 #include "motor.h"//测试串口
+#include "encoder.h"//测
 #include "uart.h"
 #include <string.h>
 #include <stdio.h>
@@ -126,6 +127,17 @@ void Data_Analyse(void)
         {
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"BEEEEE\n",7);
 
+        }
+         else if(strcmp(rx_buffer,"CLEAR")==0)
+        {
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"CLEAR,OK\n",7);
+            Encoder_Data_Clear();
+        }
+        else if(strcmp(rx_buffer,"GOOO")==0)
+        {
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"GOOO,OK\n",7);
+            Motor_Set(MOTORA,50);
+            Motor_Set(MOTORB,50);
         }
         else
         {

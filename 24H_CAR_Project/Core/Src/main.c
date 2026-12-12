@@ -64,7 +64,7 @@
 /* USER CODE BEGIN PV */
 uint32_t Uart_BT_Tick=0,Encoder_Tick=0,now=0;
 uint32_t Mpu_Tick=0;
-// uint32_t Gray_Tick=0;
+uint32_t encoder_text=0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -92,7 +92,7 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+    HAL_Init();
 
   /* USER CODE BEGIN Init */
 
@@ -120,6 +120,8 @@ int main(void)
   bsp_motor_pwm_Init();
   BlueTooth_Init();
   MPU_Init();
+  HAL_TIM_Base_Start_IT(&htim2); 
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -137,27 +139,33 @@ int main(void)
          Encoder_Data_Update();
      }
 
+     /*每5ms更新一次MPU数据*/
+     if(now-Mpu_Tick>=5)
+     {
+      Mpu_Tick=now;
+      MPU_RawData();
+     }
+
      /* 每 1 秒回传一次灰度 + 左右轮速度 */
      if(now-Uart_BT_Tick>=1000)
      {
-         Uart_BT_Tick=now;
-         char *gray = gray_data_read(&huart_bluetooth);
-         int l = (int)(Encoder_Speed_Get(MOTORA));
-         int r = -(int)(Encoder_Speed_Get(MOTORB));//注意正负号
-         static char buf[32];
-         sprintf(buf, "%s,L:%d,R:%d\r\n", gray, l, r);
-         HAL_UART_Transmit_IT(&huart_bluetooth, (uint8_t *)buf, strlen(buf));
+        Uart_BT_Tick=now;
+        //char *gray = gray_data_read(&huart_bluetooth);
+        int l = (int)(Encoder_Speed_Get(MOTORA));
+        int r = -(int)(Encoder_Speed_Get(MOTORB));//注意正负号
+        static char buffer[200]={0};
+        uint8_t Gray= Gray_Data_Get();
+        sprintf(buffer,"L:%d, R:%d\r\n Accel_X:%d, Accel_Y:%d, Accel_Z:%d\r\n Gyro_X:%d, Gyro_Y:%d, Gyro_Z:%d\r\n Gray:%d\r\n",l,r,Mpu_Data.Accel_X,Mpu_Data.Accel_Y,Mpu_Data.Accel_Z,Mpu_Data.Gyro_X,Mpu_Data.Gyro_Y,Mpu_Data.Gyro_Z,Gray);
+        HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer));
      }
     
-     if(now-Mpu_Tick>=20)
-     {
-      mpu_test();
-     }
+    // if(now-encoder_text>=100)
+    // {
+    //   encoder_text=now;
+    //   Encoder_Test();
+    // }
+    
  
-    //  if(now-Gray_Tick>=20)
-    //  {
-    //   gray_test();
-    //  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
