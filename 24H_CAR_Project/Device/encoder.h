@@ -9,6 +9,6 @@ void Encoder_Data_Update(void);
 void Encoder_Data_Clear(void);
 float Encoder_Speed_Get(int Motor);
 float Encoder_Distance_Get(int Motor);
-// void Encoder_Test(void);
+void Encoder_Test(void);
 
 #endif
