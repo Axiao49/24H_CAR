@@ -146,24 +146,24 @@ int main(void)
       MPU_RawData();
      }
 
-    //  /* 每 1 秒回传一次灰度 + 左右轮速度 */
-    //  if(now-Uart_BT_Tick>=1000)
-    //  {
-    //     Uart_BT_Tick=now;
-    //     //char *gray = gray_data_read(&huart_bluetooth);
-    //     int l = (int)(Encoder_Speed_Get(MOTORA));
-    //     int r = -(int)(Encoder_Speed_Get(MOTORB));//注意正负号
-    //     static char buffer[200]={0};
-    //     uint8_t Gray= Gray_Data_Get();
-    //     sprintf(buffer,"L:%d, R:%d\r\n Accel_X:%d, Accel_Y:%d, Accel_Z:%d\r\n Gyro_X:%d, Gyro_Y:%d, Gyro_Z:%d\r\n Gray:%d\r\n",l,r,Mpu_Data.Accel_X,Mpu_Data.Accel_Y,Mpu_Data.Accel_Z,Mpu_Data.Gyro_X,Mpu_Data.Gyro_Y,Mpu_Data.Gyro_Z,Gray);
-    //     HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer));
-    //  }
+     /* 每 1 秒回传一次灰度 + 左右轮速度 */
+     if(now-Uart_BT_Tick>=1000)
+     {
+        Uart_BT_Tick=now;
+        //char *gray = gray_data_read(&huart_bluetooth);
+        int l = (int)(Encoder_Speed_Get(MOTORA));
+        int r = -(int)(Encoder_Speed_Get(MOTORB));//注意正负号
+        static char buffer[200]={0};
+        uint8_t Gray= Gray_Data_Get();
+        sprintf(buffer,"L:%d, R:%d\r\n Accel_X:%d, Accel_Y:%d, Accel_Z:%d\r\n Gyro_X:%d, Gyro_Y:%d, Gyro_Z:%d\r\n Gray:%d\r\n",l,r,Mpu_Data.Accel_X,Mpu_Data.Accel_Y,Mpu_Data.Accel_Z,Mpu_Data.Gyro_X,Mpu_Data.Gyro_Y,Mpu_Data.Gyro_Z,Gray);
+        HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer));
+     }
     
-    if(now-encoder_text>=100)
-    {
-      encoder_text=now;
-      Encoder_Test();
-    }
+    // if(now-encoder_text>=100)
+    // {
+    //   encoder_text=now;
+    //   Encoder_Test();
+    // }
     
  
     /* USER CODE END WHILE */
