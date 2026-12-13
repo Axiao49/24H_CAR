@@ -14,6 +14,7 @@
 /*AIN2*/ 
 #define MOTOR_L_IN2_PORT GPIOB
 #define MOTOR_L_IN2_PIN GPIO_PIN_15
+#define SPEED_L_INIT 24
 
 /*电机B驱动右轮*/
 #define MOTORB 2
@@ -23,6 +24,8 @@
 /*BIN2*/
 #define MOTOR_R_IN2_PORT GPIOB
 #define MOTOR_R_IN2_PIN GPIO_PIN_12
+
+#define SPEED_R_INIT 20
 
 /*PWM arr*/
 #define Motor_Pwm_Arr 7200-1
@@ -50,6 +53,9 @@
 /*Device - uart*/
 #define Buffer_Size 50
 #define huart_bluetooth huart1
+
+/*任务调度：当前任务号（定义于 main.c），指令 T1~T4 用于切换 */
+extern uint8_t Task_x;
 
 
 /*Device - Gray*/
