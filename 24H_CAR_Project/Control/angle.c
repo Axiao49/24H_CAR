@@ -19,9 +19,9 @@ static uint32_t task_1_tick = 0;
 
 /* 直线纠偏参数 */
 #define ANGLE_DEADZONE   2.0f     /* 航向角纠偏死区，单位：度 */
-#define ANGLE_KP         2.0f     /* 航向角纠偏系数 */
+#define ANGLE_KP         2.2f     /* 航向角纠偏系数 */
 #define DIST_DEADZONE    2.0f     /* 左右轮里程差纠偏死区，单位：cm */
-#define DIST_KP          1.5f     /* 里程差纠偏系数 */
+#define DIST_KP          1.8f     /* 里程差纠偏系数 */
 #define MOTOR_SPEED_MAX  100      /* 电机速度上限（Motor_Set 亦会限幅） */
 
 /*函数：MPU6050 绕 Z 轴角速度去零偏校准（保持静止时调用）*/
@@ -89,9 +89,9 @@ void Task_1(void)
     speed_l = SPEED_L_INIT;
     speed_r = SPEED_R_INIT;
 
-    // 3.航向角纠偏：正负两个方向对称处理
-           //angle_z > 0（逆时针偏航）→ 左轮加速、右轮减速 → 顺时针回正
-           //angle_z < 0（顺时针偏航）→ 左轮减速、右轮加速 → 逆时针回正
+    /* 3.航向角纠偏：正负两个方向对称处理
+        angle_z > 0（逆时针偏航）→ 左轮加速、右轮减速 → 顺时针回正
+        angle_z < 0（顺时针偏航）→ 左轮减速、右轮加速 → 逆时针回正*/
     if(fabsf(angle_z) > ANGLE_DEADZONE)//注意浮点数要用fabsf
     {
         corr = (int)(ANGLE_KP * angle_z); 
@@ -99,8 +99,8 @@ void Task_1(void)
         speed_r -= corr;
     }
 
-    // 4.里程差纠偏：两轮里程均为正值（编码器取绝对值累计）
-          // dist_diff > 0（左轮走得多）→ 左减速、右加速
+    /* 4.里程差纠偏：两轮里程均为正值（编码器取绝对值累计）
+         dist_diff > 0（左轮走得多）→ 左减速、右加速*/
     dist_l = Encoder_Distance_Get(MOTORA);
     dist_r = Encoder_Distance_Get(MOTORB);
     dist_diff = dist_l - dist_r;
