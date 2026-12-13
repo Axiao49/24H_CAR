@@ -90,8 +90,8 @@ void Task_1(void)
     speed_r = SPEED_R_INIT;
 
     // 3.航向角纠偏：正负两个方向对称处理
-           angle_z > 0（逆时针偏航）→ 左轮加速、右轮减速 → 顺时针回正
-           angle_z < 0（顺时针偏航）→ 左轮减速、右轮加速 → 逆时针回正 */
+           //angle_z > 0（逆时针偏航）→ 左轮加速、右轮减速 → 顺时针回正
+           //angle_z < 0（顺时针偏航）→ 左轮减速、右轮加速 → 逆时针回正
     if(fabsf(angle_z) > ANGLE_DEADZONE)//注意浮点数要用fabsf
     {
         corr = (int)(ANGLE_KP * angle_z); 
@@ -100,7 +100,7 @@ void Task_1(void)
     }
 
     // 4.里程差纠偏：两轮里程均为正值（编码器取绝对值累计）
-           dist_diff > 0（左轮走得多）→ 左减速、右加速 */
+          // dist_diff > 0（左轮走得多）→ 左减速、右加速
     dist_l = Encoder_Distance_Get(MOTORA);
     dist_r = Encoder_Distance_Get(MOTORB);
     dist_diff = dist_l - dist_r;
