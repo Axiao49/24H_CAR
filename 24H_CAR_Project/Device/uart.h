@@ -7,6 +7,7 @@
 
 void BlueTooth_Init(void);
 void Data_Analyse(void);   
+void BT_SendString(void);
 
 
 

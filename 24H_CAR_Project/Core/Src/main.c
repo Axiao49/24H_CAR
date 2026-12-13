@@ -34,13 +34,17 @@
 #include "encoder.h"
 #include "motor.h"
 #include "mpu6050.h"
+#include "bee.h"
 #include "oled.h"
 #include "uart.h"
 #include "gray.h"
+#include "angle.h"
 
 #include "params.h"
 #include <stdio.h>
 #include <string.h>
+
+
 
 /* USER CODE END Includes */
 
@@ -62,9 +66,12 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint32_t Uart_BT_Tick=0,Encoder_Tick=0,now=0;
+uint32_t Uart_BT_Tick=0,Encoder_Tick=0;
+uint32_t now=0;
 uint32_t Mpu_Tick=0;
-uint32_t encoder_text=0;
+uint32_t encoder_test=0;
+uint8_t Task_x = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -115,12 +122,16 @@ int main(void)
   MX_USART1_UART_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  Bee_Init();
   bsp_encoder_start();
   OLED_Init();
   bsp_motor_pwm_Init();
   BlueTooth_Init();
   MPU_Init();
   HAL_TIM_Base_Start_IT(&htim2); 
+  GyroZ_Bias_Calibrate(SAMPLE_COUNT);
+  //开机要水平静置，等待采样去偏，蜂鸣器响后才能下一步
+  bee_flag=1;//零偏采样提示
 
   /* USER CODE END 2 */
 
@@ -129,7 +140,8 @@ int main(void)
   
   while (1)
   {
-     Data_Analyse();
+     Data_Analyse();//不管怎样，要保证蓝牙最先执行，接受最新指令
+     
      now=HAL_GetTick();
 
      /* 每 10ms 更新一次编码器速度，与 ENCODER_PulseTime=0.01f  对应 */
@@ -145,26 +157,32 @@ int main(void)
       Mpu_Tick=now;
       MPU_RawData();
      }
+     //只要令bee_flag=1或发送BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
+     if(bee_flag==1) bee_start();
+     if(now-bee_tick>=BEE_MS&&bee_WaitToStop==1)  bee_stop();
 
      /* 每 1 秒回传一次灰度 + 左右轮速度 */
      if(now-Uart_BT_Tick>=1000)
      {
-        Uart_BT_Tick=now;
-        //char *gray = gray_data_read(&huart_bluetooth);
-        int l = (int)(Encoder_Speed_Get(MOTORA));
-        int r = -(int)(Encoder_Speed_Get(MOTORB));//注意正负号
-        static char buffer[200]={0};
-        uint8_t Gray= Gray_Data_Get();
-        sprintf(buffer,"L:%d, R:%d\r\n Accel_X:%d, Accel_Y:%d, Accel_Z:%d\r\n Gyro_X:%d, Gyro_Y:%d, Gyro_Z:%d\r\n Gray:%d\r\n",l,r,Mpu_Data.Accel_X,Mpu_Data.Accel_Y,Mpu_Data.Accel_Z,Mpu_Data.Gyro_X,Mpu_Data.Gyro_Y,Mpu_Data.Gyro_Z,Gray);
-        HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer));
+         Uart_BT_Tick=now;
+         BT_SendString();
      }
     
-    // if(now-encoder_text>=100)
-    // {
-    //   encoder_text=now;
-    //   Encoder_Test();
-    // }
-    
+    /* if(now-encoder_test>=100)
+     {
+       encoder_test=now;
+       Encoder_Test();
+     }
+     */
+     switch(Task_x)
+     {
+       case 1:Task_1();break;
+       case 2:break;
+       case 3:break;
+       case 4:break;
+       default:break;
+     }
+
  
     /* USER CODE END WHILE */
 

@@ -6,6 +6,10 @@
 #include "uart.h"
 #include <string.h>
 #include <stdio.h>
+#include<gray.h>
+#include "mpu6050.h"
+#include "bee.h"
+#include "angle.h"
 
 
 volatile int rx_data=0;//接收单个字节
@@ -91,18 +95,32 @@ void Data_Analyse(void)
         }
         else if(strcmp(rx_buffer,"T1")==0)
         {
+            Task_x=1;
+            Encoder_Data_Clear();
+            Angle_Z_Clear();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T1,OK\n",6);
+            Motor_Set(MOTORA,SPEED_L_INIT);
+            Motor_Set(MOTORB,SPEED_R_INIT);
         }
         else if(strcmp(rx_buffer,"T2")==0)
         {
+            Task_x=2;
+            Encoder_Data_Clear();
+            Angle_Z_Clear();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T2,OK\n",6);
         }
         else if(strcmp(rx_buffer,"T3")==0)
         {
+            Task_x=3;
+            Encoder_Data_Clear();
+            Angle_Z_Clear();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T3,OK\n",6);
         }
         else if(strcmp(rx_buffer,"T4")==0)
         {
+            Task_x=4;
+            Encoder_Data_Clear();
+            Angle_Z_Clear();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T4,OK\n",6);
         }
         else if(strcmp(rx_buffer,"HALF")==0)
@@ -126,16 +144,16 @@ void Data_Analyse(void)
         else if(strcmp(rx_buffer,"BEE")==0)
         {
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"BEEEEE\n",7);
-
+            bee_flag=1;
         }
          else if(strcmp(rx_buffer,"CLEAR")==0)
         {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"CLEAR,OK\n",7);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"CLEAR,OK\n",9);
             Encoder_Data_Clear();
         }
         else if(strcmp(rx_buffer,"GOOO")==0)
         {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"GOOO,OK\n",7);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"GOOO,OK\n",8);
             Motor_Set(MOTORA,50);
             Motor_Set(MOTORB,50);
         }
@@ -148,9 +166,21 @@ void Data_Analyse(void)
         rxfin_flag=0;
 
     }
+    
+    }
 
-
-
+void BT_SendString(void){
+        int speed_l = (int)(Encoder_Speed_Get(MOTORA));
+        int speed_r = -(int)(Encoder_Speed_Get(MOTORB));//注意正负号
+        int distance_l = (int)(Encoder_Distance_Get(MOTORA));
+        int distance_r = (int)(Encoder_Distance_Get(MOTORB));
+        static char buffer[200]={0};
+        uint8_t Gray= Gray_Data_Get();
+        /* Z 轴角速度去零偏：原始值 - 零偏（零偏带符号，直接相减保留正负） */
+        const int gyro_z_debias = (int)((float)Mpu_Data.Gyro_Z - GyroZ_Bias_Get());
+        //sprintf(buffer,"L:%d, R:%d\r\n Accel_X:%d, Accel_Y:%d, Accel_Z:%d\r\n Gyro_X:%d, Gyro_Y:%d, Gyro_Z:%d\r\n Gray:%d\r\n",l,r,Mpu_Data.Accel_X,Mpu_Data.Accel_Y,Mpu_Data.Accel_Z,Mpu_Data.Gyro_X,Mpu_Data.Gyro_Y,Mpu_Data.Gyro_Z,Gray);
+        sprintf(buffer,"Speed   L:%d, R:%d\r\nDistance L:%d, R:%d\r\n Gyro_Z:%d  Gray:%d\r\n",speed_l,speed_r,distance_l,distance_r,gyro_z_debias,Gray);
+        HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer));
 }
 
 
