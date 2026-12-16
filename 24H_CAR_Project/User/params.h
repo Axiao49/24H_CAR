@@ -116,6 +116,13 @@ extern uint8_t Task_x;
 #define	MPU6050_GYRO_ZOUT_H		0x47
 #define	MPU6050_GYRO_ZOUT_L		0x48
 
+/*pwm占空比限制范围*/
+#define PWM_OUTPUT_UPLIMIT 100.0f
+#define PWM_OUTPUT_LOWLIMIT -100.0f
+
+/*I积分项输出限幅*/
+#define SPEED_I_UPLIMIT 60.0f
+#define SPEED_I_LOWLIMIT -60.0f
 
 
 #endif

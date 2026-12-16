@@ -1,11 +1,12 @@
 #include "main.h"
-
+#include "pid.h"
 #include "params.h"
-#include "motor.h"//测试串口
-#include "encoder.h"//测
+#include "motor.h"
+#include "encoder.h"
 #include "uart.h"
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include<gray.h>
 #include "mpu6050.h"
 #include "bee.h"
@@ -17,6 +18,9 @@ char rx_buffer[Buffer_Size]={0};//接收整个命令
 uint8_t rxdata_length=0;//已接收数据的长度
 volatile uint8_t rxfin_flag=0;//判断接收完成标志位（1-接收完成；0-未完成）
 
+/*调参*/
+volatile uint8_t Enable_flag=1;//电机重新启动标志位
+volatile float target_speed=0.0f;//目标速度
 
 /*函数：开启UART接收数据中断模式*/
 void BlueTooth_Init(void)
@@ -86,6 +90,7 @@ void Data_Analyse(void)
     //如果是
     if(rxfin_flag==1)
     {
+
         //这里很多是测试代码，核心是T1~4,STOP避险
         if(strcmp(rx_buffer,"GO")==0)
         {
@@ -140,6 +145,14 @@ void Data_Analyse(void)
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"STOP,OK\n",8);
             Motor_Set(MOTORA,0);
             Motor_Set(MOTORB,0);
+            /*调参，调完删*/
+            Enable_flag=0;
+            target_speed=0;
+        }
+        else if(strcmp(rx_buffer,"RESTART")==0)
+        {
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RESTART,OK\n",8);
+            Enable_flag=1;
         }
         else if(strcmp(rx_buffer,"BEE")==0)
         {
@@ -148,14 +161,69 @@ void Data_Analyse(void)
         }
          else if(strcmp(rx_buffer,"CLEAR")==0)
         {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"CLEAR,OK\n",9);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"ENCODER_CLEAR,OK\n",17);
             Encoder_Data_Clear();
         }
-        else if(strcmp(rx_buffer,"GOOO")==0)
+        else if(strncmp(rx_buffer,"LKP",3)==0)//调参
         {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"GOOO,OK\n",8);
-            Motor_Set(MOTORA,50);
-            Motor_Set(MOTORB,50);
+            int kp=0;
+            if(sscanf(rx_buffer,"LKP=%d",&kp)==1)
+            {
+                Speed_PI_L.Kp=(float)kp/1000.0f;
+                HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"LKP,OK\n",7);
+            }
+            
+        }
+        else if(strncmp(rx_buffer,"RKP",3)==0)
+        {
+            int kp=0;
+            if(sscanf(rx_buffer,"RKP=%d",&kp)==1)
+            {
+                Speed_PI_R.Kp=(float)kp/1000.0f;
+                HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RKP,OK\n",7);
+
+            }
+            
+        }
+        else if(strncmp(rx_buffer,"LKI",3)==0)
+        {
+            int ki=0;
+            if(sscanf(rx_buffer,"LKI=%d",&ki)==1)
+            {
+                Speed_PI_L.Ki=(float)ki/1000.0f;
+                HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"LKI,OK\n",7);      
+            }
+            
+        }
+        else if(strncmp(rx_buffer,"RKI",3)==0)
+        {
+            int ki=0;
+            if(sscanf(rx_buffer,"RKI=%d",&ki)==1)
+            {
+                Speed_PI_R.Ki=(float)ki/1000.0f;
+                HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RKI,OK\n",7);    
+            }
+               
+        }
+        else if(strncmp(rx_buffer,"TS",2)==0)
+        {
+            int speed=0;
+            if(sscanf(rx_buffer,"TS=%d",&speed)==1)
+            {
+                target_speed=speed/1.0f;
+                HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"TS,OK\n",6);    
+            }
+               
+        }
+        else if(strcmp(rx_buffer,"LRESET")==0)
+        {
+            Speed_PI_Reset(&Speed_PI_L);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"SPEED_PI_L RESET,OK\n",20);
+        }
+        else if(strcmp(rx_buffer,"RRESET")==0)
+        {
+            Speed_PI_Reset(&Speed_PI_R);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"SPEED_PI_R RESET,OK\n",20);
         }
         else
         {
@@ -180,12 +248,11 @@ void BT_SendString(void){
         const int gyro_z_debias = (int)((float)Mpu_Data.Gyro_Z - GyroZ_Bias_Get());
         //sprintf(buffer,"L:%d, R:%d\r\n Accel_X:%d, Accel_Y:%d, Accel_Z:%d\r\n Gyro_X:%d, Gyro_Y:%d, Gyro_Z:%d\r\n Gray:%d\r\n",l,r,Mpu_Data.Accel_X,Mpu_Data.Accel_Y,Mpu_Data.Accel_Z,Mpu_Data.Gyro_X,Mpu_Data.Gyro_Y,Mpu_Data.Gyro_Z,Gray);
         sprintf(buffer,"Speed   L:%d, R:%d\r\nDistance L:%d, R:%d\r\n Gyro_Z:%d  Gray:%d\r\n",speed_l,speed_r,distance_l,distance_r,gyro_z_debias,Gray);
+        /*用于调左轮参数，DP为Delta_P，TS为目标速度*/
+        // sprintf(buffer,"Speed   L:%d\r\n,output L:%d\r\n,TS=%d,last_error=%d,fil_speed=%d,DP=%d.%02d\r\n,Kp=%d,Ki=%d\r\n",speed_l,(int)Speed_PI_L.output,(int)target_speed,(int)Speed_PI_L.last_error,(int)Speed_PI_L.fil_speed,(int)DP,(int)(DP*100)%100,(int)Speed_PI_L.Kp,(int)(Speed_PI_L.Kp*100)%100,(int)Speed_PI_L.Ki,(int)(Speed_PI_L.Ki*100)%100);
+        /*调右轮*/
+        // sprintf(buffer,"Speed   R:%d\r\n,output R:%d\r\n,TS=%d,last_error=%d,fil_speed=%d,DP=%d.%02d\r\n,Kp=%d.%02d,Ki=%d.%02d\r\n",speed_r,(int)Speed_PI_R.output,(int)target_speed,(int)Speed_PI_R.last_error,(int)Speed_PI_R.fil_speed,(int)DP,(int)(DP*100)%100,(int)Speed_PI_R.Kp,(int)(Speed_PI_R.Kp*100)%100,(int)Speed_PI_R.Ki,(int)(Speed_PI_R.Ki*100)%100);
+
         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t*)buffer,strlen(buffer));
 }
-
-
-
-
-
-
 

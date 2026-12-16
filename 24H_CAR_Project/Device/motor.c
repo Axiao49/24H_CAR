@@ -8,14 +8,14 @@ int Motor_L_Pwm_Ccr=0;
 int Motor_R_Pwm_Ccr=0;
 
 
-/*函数：设置电机A/B速度*/
-/*输入：motor - 电机标识，speed - 速度（正负代表方向，正/负向最大为100/-100）*/
+/*函数：根据pwm占空比设置电机A/B速度*/
+/*输入：motor - 电机标识，speed - pwm的占空比（正负代表方向，正/负向最大为100/-100）*/
 /*MORTORA - 电机A，MOTORB - 电机B*/
 /*0<speed<100 - 电机正转，-100<speed<0 - 电机反转，speed=0 - 电机停止*/
 void Motor_Set(int motor, int speed)
 {
 
-    //速度阈值限定
+    //pwm阈值限定
     if(speed>100)
     {
         speed=100;
@@ -99,33 +99,5 @@ void Motor_Set(int motor, int speed)
 
 }
 
-/*函数：电机测试*/
-void Motor_Test(void)
-{
-    Motor_Set(MOTORA,50);
-    HAL_Delay(2000);
-
-    Motor_Set(MOTORB,50); 
-    HAL_Delay(2000);
-    
-    Motor_Set(MOTORA,0);
-    HAL_Delay(2000);
-
-    Motor_Set(MOTORB,0);
-    HAL_Delay(2000);
-
-    //Motor_Set(MOTORA,-50);
-    //HAL_Delay(2000);
-
-    //Motor_Set(MOTORB,-50);
-    //HAL_Delay(2000);
-
-   //Motor_Set(MOTORA,0);
-    //HAL_Delay(2000);
-    
-   // Motor_Set(MOTORA,0);
-   // HAL_Delay(2000);
-
-}
 
 
