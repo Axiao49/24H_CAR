@@ -168,8 +168,10 @@ int main(void)
         
      }
 
-     //只要令bee_flag=1或发送BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
+     //只要令 bee_flag = 1或发送 BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
+     
      if(bee_flag==1) bee_start();
+     
      if(now-bee_tick>=BEE_MS&&bee_WaitToStop==1)  bee_stop();
 
      /* 每 500 ms 回传一次灰度 + 左右轮速度 */

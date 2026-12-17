@@ -1,10 +1,8 @@
 #include "main.h"
-#include <stdio.h>
-#include <string.h>
-
+#include "stdio.h"
+#include "string.h"
 #include "tim.h"
 #include "stdlib.h"
-
 #include "encoder.h"
 #include "params.h"
 #include "motor.h"
