@@ -41,6 +41,7 @@
 #include "angle.h"
 #include "Task.h"
 #include "pid.h"
+#include "app.h"
 
 #include "params.h"
 #include <stdio.h>
@@ -130,9 +131,8 @@ int main(void)
   GyroZ_Bias_Calibrate(SAMPLE_COUNT);
   //开机要水平静置，等待采样去偏，蜂鸣器响后才能下一步
   bee_flag=1;//零偏采样提示
-  Speed_PI_Init(&Speed_PI_L,SPEED_KP,SPEED_KI_L,SPEED_FIL_WEIGHT);
-  Speed_PI_Init(&Speed_PI_R,SPEED_KP,SPEED_KI_R,SPEED_FIL_WEIGHT);
-
+  Speed_PI_Init(&Speed_PI_L,MOTORA,SPEED_KP,SPEED_KI_L,SPEED_FIL_WEIGHT);
+  Speed_PI_Init(&Speed_PI_R,MOTORB,SPEED_KP,SPEED_KI_R,SPEED_FIL_WEIGHT);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -152,20 +152,6 @@ int main(void)
         Encoder_Data_Update();
         MPU_RawData();
         Switch_Task(Task_x);
-
-       /*if(Enable_flag==1)
-        {
-          float actual_speed = Encoder_Speed_Get(MOTORB);//如果调左轮，这一块的函数的输入值要记得换成MOTORA,Speed_PI_L
-          float pwm=Speed_PI_Update(&Speed_PI_R,target_speed,actual_speed);
-
-          Motor_Set(MOTORB,(int)pwm);
-        }
-        else
-        {
-          Motor_Set(MOTORB,0);
-          Speed_PI_Reset(&Speed_PI_R);
-        }*/
-        
      }
 
      //只要令 bee_flag = 1或发送 BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
