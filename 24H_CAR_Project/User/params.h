@@ -14,7 +14,7 @@
 /*AIN2*/ 
 #define MOTOR_L_IN2_PORT GPIOB
 #define MOTOR_L_IN2_PIN GPIO_PIN_15
-#define SPEED_L_INIT 24
+#define SPEED_L_INIT 24.0f
 
 /*电机B驱动右轮*/
 #define MOTORB 2
@@ -25,10 +25,10 @@
 #define MOTOR_R_IN2_PORT GPIOB
 #define MOTOR_R_IN2_PIN GPIO_PIN_12
 
-#define SPEED_R_INIT 20
+#define SPEED_R_INIT 20.0f
 
 /*PWM arr*/
-#define Motor_Pwm_Arr 7200-1
+#define Motor_Pwm_Arr (7200-1)
 
 
 
@@ -48,7 +48,9 @@
 /*编码器脉冲时间10ms,后续根据实际情况调整*/
 #define ENCODER_PulseTime 0.01f
 
+/* 主循环周期 */
 
+#define Period 10.0f
 
 /*Device - uart*/
 #define Buffer_Size 50
