@@ -4,10 +4,10 @@
 #include "motor.h"
 #include "encoder.h"
 #include "uart.h"
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include<gray.h>
+#include "string.h"
+#include "stdio.h"
+#include "stdlib.h"
+#include "gray.h"
 #include "mpu6050.h"
 #include "bee.h"
 #include "angle.h"
@@ -91,21 +91,14 @@ void Data_Analyse(void)
     if(rxfin_flag==1)
     {
 
-        //这里很多是测试代码，核心是T1~4,STOP避险
-        if(strcmp(rx_buffer,"GO")==0)
-        {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"GO,OK\n",6);
-            Motor_Set(MOTORA,25);
-            Motor_Set(MOTORB,25);
-        }
-        else if(strcmp(rx_buffer,"T1")==0)
+        //T1~4,STOP,RESTART,HELP,BEE,CLEAR,LKP,RKP,LKI,RKI,TS,LRESET,RRESET
+        if(strcmp(rx_buffer,"T1")==0)
         {
             Task_x=1;
             Encoder_Data_Clear();
             Angle_Z_Clear();
+            GyroZ_Filter_Clear();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T1,OK\n",6);
-            Motor_Set(MOTORA,SPEED_L_INIT);
-            Motor_Set(MOTORB,SPEED_R_INIT);
         }
         else if(strcmp(rx_buffer,"T2")==0)
         {
@@ -128,30 +121,19 @@ void Data_Analyse(void)
             Angle_Z_Clear();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T4,OK\n",6);
         }
-        else if(strcmp(rx_buffer,"HALF")==0)
-        {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"HALF,OK\n",8);
-            Motor_Set(MOTORA,50);
-            Motor_Set(MOTORB,50);
-        }
-        else if(strcmp(rx_buffer,"MAX")==0)
-        {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"MAX,OK\n",7);
-            Motor_Set(MOTORA,100);
-            Motor_Set(MOTORB,100);
-        }
         else if(strcmp(rx_buffer,"STOP")==0)
         {
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"STOP,OK\n",8);
             Motor_Set(MOTORA,0);
             Motor_Set(MOTORB,0);
+            Task_x=0;
             /*调参，调完删*/
             Enable_flag=0;
             target_speed=0;
         }
         else if(strcmp(rx_buffer,"RESTART")==0)
         {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RESTART,OK\n",8);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RESTART,OK\n",11);
             Enable_flag=1;
         }
         else if(strcmp(rx_buffer,"BEE")==0)
@@ -225,6 +207,10 @@ void Data_Analyse(void)
             Speed_PI_Reset(&Speed_PI_R);
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"SPEED_PI_R RESET,OK\n",20);
         }
+        else if(strcmp(rx_buffer,"HELP")==0)
+        {
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RESTART,LKP,RKP,LKI,RKI,TS=,LRESET,RRESET\n",42);
+        }
         else
         {
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"ERROR\n",6);
@@ -239,7 +225,7 @@ void Data_Analyse(void)
 
 void BT_SendString(void){
         int speed_l = (int)(Encoder_Speed_Get(MOTORA));
-        int speed_r = -(int)(Encoder_Speed_Get(MOTORB));//注意正负号
+        int speed_r = (int)(Encoder_Speed_Get(MOTORB));
         int distance_l = (int)(Encoder_Distance_Get(MOTORA));
         int distance_r = (int)(Encoder_Distance_Get(MOTORB));
         static char buffer[200]={0};

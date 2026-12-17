@@ -1,12 +1,9 @@
 #include "main.h"
-
-// #include "uart.h"
-#include <string.h>
+#include "string.h"
 #include "params.h"
-
 #include "uart.h"
-#include <stdio.h>
-#include <string.h>
+#include "stdio.h"
+#include "string.h"
 #include "stdlib.h"
 
 volatile uint8_t PinState [8]={0};//用数组接收灰度传感器各个引脚的状态

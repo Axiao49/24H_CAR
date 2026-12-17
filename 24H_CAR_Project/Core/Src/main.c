@@ -39,6 +39,7 @@
 #include "uart.h"
 #include "gray.h"
 #include "angle.h"
+#include "Task.h"
 #include "pid.h"
 
 #include "params.h"
@@ -66,10 +67,8 @@
 
 /* Private variables ---------------------------------------------------------*/
 
-/* USER CODE BEGIN PV */
-uint32_t Uart_BT_Tick=0,Encoder_Tick=0;
-uint32_t now=0;
-uint32_t Mpu_Tick=0;
+/* USER CODE BEGIN PV */  
+uint32_t Uart_BT_Tick=0,Period_Tick=0,now=0;
 uint8_t Task_x = 0;
 /* USER CODE END PV */
 
@@ -131,8 +130,8 @@ int main(void)
   GyroZ_Bias_Calibrate(SAMPLE_COUNT);
   //开机要水平静置，等待采样去偏，蜂鸣器响后才能下一步
   bee_flag=1;//零偏采样提示
-  Speed_PI_Init(&Speed_PI_L,0.3f,0.01f,0.3f);
-  Speed_PI_Init(&Speed_PI_R,0.3f,0.02f,0.3f);
+  Speed_PI_Init(&Speed_PI_L,SPEED_KP,SPEED_KI_L,SPEED_FIL_WEIGHT);
+  Speed_PI_Init(&Speed_PI_R,SPEED_KP,SPEED_KI_R,SPEED_FIL_WEIGHT);
 
   /* USER CODE END 2 */
 
@@ -145,14 +144,18 @@ int main(void)
      
      now=HAL_GetTick();
 
-     /* 每 10ms 更新一次编码器速度，与 ENCODER_PulseTime=0.01f  对应 */
-     if(now-Encoder_Tick>=10)
+     /* 每 10ms 更新一次编码器速度与MPU6050数据，与 ENCODER_PulseTime=0.01f  对应 */
+     
+     if(now-Period_Tick >= Period )
      {
-        Encoder_Tick=now;
+        Period_Tick=now;
         Encoder_Data_Update();
-        if(Enable_flag==1)
+        MPU_RawData();
+        Switch_Task(Task_x);
+
+       /*if(Enable_flag==1)
         {
-          float actual_speed = -Encoder_Speed_Get(MOTORB);//如果调左轮，这一块的函数的输入值要记得换成MOTORA,Speed_PI_L
+          float actual_speed = Encoder_Speed_Get(MOTORB);//如果调左轮，这一块的函数的输入值要记得换成MOTORA,Speed_PI_L
           float pwm=Speed_PI_Update(&Speed_PI_R,target_speed,actual_speed);
 
           Motor_Set(MOTORB,(int)pwm);
@@ -161,36 +164,24 @@ int main(void)
         {
           Motor_Set(MOTORB,0);
           Speed_PI_Reset(&Speed_PI_R);
-        }
+        }*/
         
      }
 
-     /*每5ms更新一次MPU数据*/
-     if(now-Mpu_Tick>=5)
-     {
-      Mpu_Tick=now;
-      MPU_RawData();
-     }
-     //只要令bee_flag=1或发送BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
+     //只要令 bee_flag = 1或发送 BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
+     
      if(bee_flag==1) bee_start();
+     
      if(now-bee_tick>=BEE_MS&&bee_WaitToStop==1)  bee_stop();
 
-     /* 每 1 秒回传一次灰度 + 左右轮速度 */
-      if(now-Uart_BT_Tick>=1000)//if(now-Uart_BT_Tick>=500)调参时用这个也可以，数据更新显示更快
+     /* 每 BT_REPORT_MS 回传一次灰度 + 左右轮速度 */
+      if(now-Uart_BT_Tick>=BT_REPORT_MS)
      {
          Uart_BT_Tick=now;
          BT_SendString();
      }
     
-     switch(Task_x)
-     {
-       case 1:Task_1();break;
-       case 2:break;
-       case 3:break;
-       case 4:break;
-       default:break;
-     }
-
+     
  
     /* USER CODE END WHILE */
 

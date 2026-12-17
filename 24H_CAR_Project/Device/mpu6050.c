@@ -1,10 +1,9 @@
 #include "main.h"
 #include "i2c.h"
 #include "params.h"
-
 #include "uart.h"
-#include <stdio.h>
-#include <string.h>
+#include "stdio.h"
+#include "string.h"
 #include "stdlib.h"
 
 uint8_t mpudata_buffer [14]={0};//接收数据的数组

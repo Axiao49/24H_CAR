@@ -14,7 +14,7 @@
 /*AIN2*/ 
 #define MOTOR_L_IN2_PORT GPIOB
 #define MOTOR_L_IN2_PIN GPIO_PIN_15
-#define SPEED_L_INIT 24
+#define SPEED_L_INIT 24.0f
 
 /*电机B驱动右轮*/
 #define MOTORB 2
@@ -25,10 +25,10 @@
 #define MOTOR_R_IN2_PORT GPIOB
 #define MOTOR_R_IN2_PIN GPIO_PIN_12
 
-#define SPEED_R_INIT 20
+#define SPEED_R_INIT 20.0f
 
 /*PWM arr*/
-#define Motor_Pwm_Arr 7200-1
+#define Motor_Pwm_Arr (7200-1)
 
 
 
@@ -48,10 +48,43 @@
 /*编码器脉冲时间10ms,后续根据实际情况调整*/
 #define ENCODER_PulseTime 0.01f
 
+/* 主循环周期（ms） */
+#define Period 10.0f
 
+/*Control - angle*/
+/*MPU6050 陀螺仪量程 ±500°/s（GYRO_CONFIG=0x08），灵敏度 65.5 LSB/(°/s) */
+#define GYRO_Z_SENSITIVITY  65.5f
+/*Z 轴角度积分周期（ms）及积分步长（s）*/
+#define ANGLE_Z_PERIOD_MS   10
+#define ANGLE_Z_DT_S        (ANGLE_Z_PERIOD_MS / 1000.0f)
+/*上电零偏校准采样次数*/
+#define SAMPLE_COUNT        300
+/*Z 轴角速度一阶低通滤波权重 α（0~1）：小则平滑，大则跟随快*/
+#define MPU_FILTER_WEIGHT   0.5f
+
+/*Control - task*/
+/*航向角纠偏死区（度）与纠偏系数*/
+#define ANGLE_DEADZONE      1.0f
+#define ANGLE_KP            2.2f
+/*左右轮里程差纠偏死区（cm）与纠偏系数*/
+#define DIST_DEADZONE       2.0f
+#define DIST_KP             1.7f
+/*停车里程阈值（cm）*/
+#define STOP_DIST_NEAR      90.0f
+#define STOP_DIST_FAR       110.0f
+
+/*Control - speed PI*/
+#define SPEED_KP            0.3f
+#define SPEED_KI_L          0.01f
+#define SPEED_KI_R          0.02f
+#define SPEED_FIL_WEIGHT    0.3f
+
+/*Device - bee*/
+#define BEE_MS              500
 
 /*Device - uart*/
 #define Buffer_Size 50
+#define BT_REPORT_MS 500u
 #define huart_bluetooth huart1
 
 /*任务调度：当前任务号（定义于 main.c），指令 T1~T4 用于切换 */
@@ -118,11 +151,11 @@ extern uint8_t Task_x;
 
 /*pwm占空比限制范围*/
 #define PWM_OUTPUT_UPLIMIT 100.0f
-#define PWM_OUTPUT_LOWLIMIT -100.0f
+#define PWM_OUTPUT_LOWLIMIT (-100.0f)
 
 /*I积分项输出限幅*/
 #define SPEED_I_UPLIMIT 60.0f
-#define SPEED_I_LOWLIMIT -60.0f
+#define SPEED_I_LOWLIMIT (-60.0f)
 
 
 #endif

@@ -1,31 +1,32 @@
 #include "params.h"
 #include "encoder.h"
 #include "motor.h"
-
-typedef struct{
+#include "pid.h"
+/*typedef struct{
 
     float Kp;
     float Ki;
 
-    /*上一次的误差*/
+    //上一次的误差
     float last_error;
 
-    /*误差累计值*/
+    //误差累计值
     float integral;
 
-    /*滤波权重*/
+    //滤波权重
     float fil_speed_weight;
-    /*过滤后的速度*/
+    
+    //过滤后的速度
     float fil_speed;
     
-    /*最后输出值，是pwm的占空比而非速度*/
+    //最后输出值，是pwm的占空比而非速度
     float output;
     float last_output;
 
-    /*判断是否是第一次获取实际值*/
+    //判断是否是第一次获取实际值
     uint8_t Speed_fil_flag;
 
-}Speed_PI;
+}Speed_PI;*/
 
 /*左轮速度PI控制器*/
 Speed_PI Speed_PI_L;
@@ -46,7 +47,7 @@ void Speed_PI_Init(Speed_PI *pi,float kp,float ki,float fil_weight)
     pi->last_error=0.0f;
     pi->integral=0.0f;
 
-    pi->fil_speed_weight=fil_weight;
+    pi->fil_weight=fil_weight;
     pi->fil_speed=0.0f;
     
     pi->last_output=0.0f;
@@ -69,7 +70,7 @@ float Speed_PI_Update(Speed_PI *pi,float target_speed,float actual_speed)
     }
     else
     {
-        pi->fil_speed=(1.0f-pi->fil_speed_weight)*pi->fil_speed+pi->fil_speed_weight*actual_speed;
+        pi->fil_speed=(1.0f-pi->fil_weight)*pi->fil_speed+pi->fil_weight*actual_speed;
     }
 
     //2、计算误差
@@ -77,7 +78,7 @@ float Speed_PI_Update(Speed_PI *pi,float target_speed,float actual_speed)
     
     //3、计算P项增量：Kp*（本次误差-上次误差）
     float Delta_P=pi->Kp*(error-pi->last_error);
-    DP=Delta_P;//
+    DP=Delta_P;
 
     //更新误差值
     pi->last_error=error;
@@ -133,7 +134,7 @@ float Speed_PI_Update(Speed_PI *pi,float target_speed,float actual_speed)
 void Speed_PI_Reset(Speed_PI *pi)
 {
 
-    pi->last_error=0.0f;;
+    pi->last_error=0.0f;
 
     pi->integral=0.0f;
 

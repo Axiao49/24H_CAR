@@ -1,10 +1,8 @@
 #include "main.h"
-#include <stdio.h>
-#include <string.h>
-
+#include "stdio.h"
+#include "string.h"
 #include "tim.h"
 #include "stdlib.h"
-
 #include "encoder.h"
 #include "params.h"
 #include "motor.h"
@@ -108,7 +106,7 @@ float Encoder_Speed_Get(int Motor)
     }
     else if(Motor==MOTORB)
     {
-        return Speed_R;
+        return -Speed_R;
     }
 
     //输入值错误
@@ -136,10 +134,7 @@ float Encoder_Distance_Get(int Motor)
 /*函数：编码器功能测试，包含测量减速比*/
 void Encoder_Test(void)
 {
-
-        
-
-        // //获取左右轮子总脉冲数（测量轮子转一圈的脉冲数，需搭配 函数 Encoder_Data_Clear使用）
+        // 获取左右轮子总脉冲数（测量轮子转一圈的脉冲数，需搭配 函数 Encoder_Data_Clear使用）
         // int total_encoderL=(int16_t)__HAL_TIM_GET_COUNTER(&htim3);
         // int total_encoderR=(int16_t)__HAL_TIM_GET_COUNTER(&htim4);
 
