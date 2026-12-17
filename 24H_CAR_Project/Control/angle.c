@@ -16,14 +16,11 @@ static float gyro_z_bias = 0.0f;
 static float angle_z = 0.0f;
 
 
-// MPU6050 一阶低通滤波权重 α（0~1）：小则平滑，大则跟随变化快
-#define MPU_FILTER_WEIGHT 0.3f
-
 /*函数：MPU6050 绕 Z 轴角速度去零偏校准（保持静止时调用）*/
 /*返回：零偏值，原始 LSB，带符号*/
 float GyroZ_Bias_Calibrate(uint16_t sample_count)
 {
-    int32_t sum = 0;
+    float sum = 0.0f;
     uint16_t i;
 
     if(sample_count == 0)
@@ -34,11 +31,11 @@ float GyroZ_Bias_Calibrate(uint16_t sample_count)
     for(i = 0; i < sample_count; i++)
     {
         MPU_RawData();
-        sum += (int32_t)Mpu_Data.Gyro_Z;  //原始值带符号，直接累加
+        sum += (float)Mpu_Data.Gyro_Z;    //原始值带符号，直接累加
         HAL_Delay(ANGLE_Z_PERIOD_MS);
     }
 
-    gyro_z_bias = (float)sum / (float)sample_count;
+    gyro_z_bias = sum / (float)sample_count;
     return gyro_z_bias;
 }
 

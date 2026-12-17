@@ -11,7 +11,7 @@
 #include "line_follow.h"
 
 /* 直线纠偏参数 */
-#define ANGLE_DEADZONE   2.0f     /* 航向角纠偏死区，单位：度 */
+#define ANGLE_DEADZONE   1.0f     /* 航向角纠偏死区，单位：度 */
 #define ANGLE_KP         2.2f     /* 航向角纠偏系数 */
 #define DIST_DEADZONE    2.0f     /* 左右轮里程差纠偏死区，单位：cm */
 #define DIST_KP          1.7f     /* 里程差纠偏系数 */
@@ -51,7 +51,7 @@ void Task_1(void)
       angle_z>死区 正值（逆时针偏）→ 左加速、右减速  负值（顺时针偏）→ 左减速、右加速 */
     if(fabsf(angle_z) > ANGLE_DEADZONE)//注意浮点数要用fabsf
     {
-        corr = ANGLE_KP * angle_z;
+        corr = ANGLE_KP * angle_z-ANGLE_DEADZONE * (angle_z > 0 ? 1.0f : -1.0f); //根据偏差方向调整符号
         speed_l += corr;
         speed_r -= corr;
     }

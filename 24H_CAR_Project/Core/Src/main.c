@@ -130,8 +130,8 @@ int main(void)
   GyroZ_Bias_Calibrate(SAMPLE_COUNT);
   //开机要水平静置，等待采样去偏，蜂鸣器响后才能下一步
   bee_flag=1;//零偏采样提示
-  Speed_PI_Init(&Speed_PI_L,0.3f,0.01f,0.3f);
-  Speed_PI_Init(&Speed_PI_R,0.3f,0.02f,0.3f);
+  Speed_PI_Init(&Speed_PI_L,SPEED_KP,SPEED_KI_L,SPEED_FIL_WEIGHT);
+  Speed_PI_Init(&Speed_PI_R,SPEED_KP,SPEED_KI_R,SPEED_FIL_WEIGHT);
 
   /* USER CODE END 2 */
 
@@ -174,8 +174,8 @@ int main(void)
      
      if(now-bee_tick>=BEE_MS&&bee_WaitToStop==1)  bee_stop();
 
-     /* 每 500 ms 回传一次灰度 + 左右轮速度 */
-      if(now-Uart_BT_Tick>=500)
+     /* 每 BT_REPORT_MS 回传一次灰度 + 左右轮速度 */
+      if(now-Uart_BT_Tick>=BT_REPORT_MS)
      {
          Uart_BT_Tick=now;
          BT_SendString();

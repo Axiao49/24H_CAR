@@ -3,7 +3,7 @@
 
 #include "main.h"
 
-#define BEE_MS 500
+/* BEE_MS 定义于 params.h */
 
 /* 由 bee.c 定义，供 main.c / uart.c 访问 */
 extern volatile uint32_t bee_tick;
