@@ -145,78 +145,7 @@ void Data_Analyse(void)
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"ENCODER_CLEAR,OK\n",17);
             Encoder_Data_Clear();
         }
-        // else if(strncmp(rx_buffer,"LKP",3)==0)//调参
-        // {
-        //     int kp=0;
-        //     if(sscanf(rx_buffer,"LKP=%d",&kp)==1)
-        //     {
-        //         Speed_PI_L.Kp=(float)kp/1000.0f;
-        //         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"LKP,OK\n",7);
-        //     }
-            
-        // }
-        // else if(strncmp(rx_buffer,"RKP",3)==0)
-        // {
-        //     int kp=0;
-        //     if(sscanf(rx_buffer,"RKP=%d",&kp)==1)
-        //     {
-        //         Speed_PI_R.Kp=(float)kp/1000.0f;
-        //         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RKP,OK\n",7);
-
-        //     }
-            
-        // }
-        // else if(strncmp(rx_buffer,"LKI",3)==0)
-        // {
-        //     int ki=0;
-        //     if(sscanf(rx_buffer,"LKI=%d",&ki)==1)
-        //     {
-        //         Speed_PI_L.Ki=(float)ki/1000.0f;
-        //         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"LKI,OK\n",7);      
-        //     }
-            
-        // }
-        // else if(strncmp(rx_buffer,"RKI",3)==0)
-        // {
-        //     int ki=0;
-        //     if(sscanf(rx_buffer,"RKI=%d",&ki)==1)
-        //     {
-        //         Speed_PI_R.Ki=(float)ki/1000.0f;
-        //         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RKI,OK\n",7);    
-        //     }
-               
-        // }
-        //  else if(strncmp(rx_buffer,"LA",2)==0)
-        // {
-        //     int la=0;
-        //     if(sscanf(rx_buffer,"LA=%d",&la)==1)
-        //     {
-        //         Speed_PI_L.fil_weight=(float)la/10.0f;
-        //         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"LA,OK\n",6);
-        //     }
-            
-        // }
-        // else if(strncmp(rx_buffer,"RA",2)==0)
-        // {
-        //     int ra=0;
-        //     if(sscanf(rx_buffer,"RA=%d",&ra)==1)
-        //     {
-        //         Speed_PI_R.fil_weight=(float)ra/10.0f;
-        //         HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"RA,OK\n",6);
-        //     }
-            
-        // }
-        else if(strncmp(rx_buffer,"TS",2)==0)
-        {
-            int speed=0;
-            if(sscanf(rx_buffer,"TS=%d",&speed)==1)
-            {
-                Target_Speed=(float)speed;
-                Speed_Task(Target_Speed);
-                HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"TS,OK\n",6);    
-            }
-               
-        }
+        
         else if(strcmp(rx_buffer,"LRESET")==0)
         {
             Speed_PI_Reset(&Speed_PI_L);
