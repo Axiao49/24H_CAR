@@ -152,20 +152,6 @@ int main(void)
         Encoder_Data_Update();
         MPU_RawData();
         Switch_Task(Task_x);
-
-       /*if(Enable_flag==1)
-        {
-          float actual_speed = Encoder_Speed_Get(MOTORB);//如果调左轮，这一块的函数的输入值要记得换成MOTORA,Speed_PI_L
-          float pwm=Speed_PI_Update(&Speed_PI_R,target_speed,actual_speed);
-
-          Motor_Set(MOTORB,(int)pwm);
-        }
-        else
-        {
-          Motor_Set(MOTORB,0);
-          Speed_PI_Reset(&Speed_PI_R);
-        }*/
-        
      }
 
      //只要令 bee_flag = 1或发送 BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
@@ -174,7 +160,7 @@ int main(void)
      
      if(now-bee_tick>=BEE_MS&&bee_WaitToStop==1)  bee_stop();
 
-     /* 每 BT_REPORT_MS 回传一次灰度 + 左右轮速度 */
+     /* 每 BT_REPORT_MS 回传一次灰度，速度等数据 */
       if(now-Uart_BT_Tick>=BT_REPORT_MS)
      {
          Uart_BT_Tick=now;

@@ -9,13 +9,13 @@
 #include "bee.h"
 #include "math.h"
 #include "line_follow.h"
-
-/* 直线纠偏参数 */
-#define ANGLE_DEADZONE   1.0f     /* 航向角纠偏死区，单位：度 */
-#define ANGLE_KP         2.2f     /* 航向角纠偏系数 */
-#define DIST_DEADZONE    2.0f     /* 左右轮里程差纠偏死区，单位：cm */
-#define DIST_KP          1.7f     /* 里程差纠偏系数 */
-
+#include "string.h"
+uint8_t gray;               // 灰度数据
+uint8_t straight_flag = 1,  // 直道标志
+        straight_init = 1;  // 直道初始化清零标志
+float   angle_z;            // 航向角积分
+/* 圆弧状态 arc_flag/arc_finish/arc_lost_cnt/turn_flag 定义于 line_follow.c，
+   经 line_follow.h extern 引入，此处不再重复定义 */
 /*函数：根据任务号调度对应任务*/
 /*输入：task - 当前任务号（1~4）*/
 void Switch_Task(uint8_t task)
@@ -30,14 +30,27 @@ void Switch_Task(uint8_t task)
     }
 }
 
+/* 函数：复位所有任务状态，使任务可以重复下发执行
+  在 uart.c 收到 T1~T4 指令时调用；不清这些标志会导致二次下发时任务瞬间结束/状态错乱*/
+void Task_Reset(void)
+{
+    straight_flag = 1;
+    straight_init = 1;
+    angle_z       = 0.0f;
+
+    Line_Follow_Reset();   // 复位圆弧状态 arc_flag,finish,lost_cnt,turn_flag
+
+    Encoder_Data_Clear();
+    Angle_Z_Clear();
+    GyroZ_Filter_Clear();
+}
+
 /*函数：直线行驶，每 10ms 调用一次*/
 /*流程：滤波去偏积分航向角 → 航向/里程纠偏 → 双轮 PI 闭环 → 停车判断*/
 void Task_1(void)
 {
     float dist_l, dist_r, dist_diff;
     float speed_l, speed_r, corr;
-    float angle_z;
-    float pwm;
 
     // 1.获取滤波且去零偏后的角速度，积分航向角
     GyroZ_Integrate(Gyro_Z_Filter((float)Mpu_Data.Gyro_Z), GyroZ_Bias_Get());
@@ -70,28 +83,99 @@ void Task_1(void)
         speed_r += corr;
     }
 
-    // 5.输出电机：左/右轮各自速度 PI 闭环
-    pwm = Speed_PI_Update(&Speed_PI_L, speed_l, Encoder_Speed_Get(MOTORA));
-    Motor_Set(MOTORA, (int)(pwm));
-    pwm = Speed_PI_Update(&Speed_PI_R, speed_r, Encoder_Speed_Get(MOTORB));
-    Motor_Set(MOTORB, (int)(pwm));
+    // 5.输出电机：目标速度 + 实测速度给 Motor_Set 内部 PI 闭环
+    
+    Motor_Set(MOTORA, speed_l, Encoder_Speed_Get(MOTORA));
+    Motor_Set(MOTORB, speed_r, Encoder_Speed_Get(MOTORB));
 
     // 6.停车条件：里程达标且检测到黑线，或里程严重超标
-    if((dist_l > 90.0f && dist_r > 90.0f && Gray_Data_Get() != 0)
-       || (dist_l > 110.0f && dist_r > 110.0f))
+    if((dist_l > STOP_DIST_NEAR && dist_r > STOP_DIST_NEAR && Gray_Data_Get() != 0)
+       || (dist_l > STOP_DIST_FAR && dist_r > STOP_DIST_FAR))
     {
-        Motor_Set(MOTORA, 0);
-        Motor_Set(MOTORB, 0);
-        Speed_PI_Reset(&Speed_PI_L);
-        Speed_PI_Reset(&Speed_PI_R);
+        Car_Stop();
         bee_flag = 1;
         Task_x = 0;
     }
 }
 
 
+/* 函数：弯道灰度循迹
+   流程：直道复用 Task_1 → 直道结束后进入弯道 → 8 路灰度加权求偏差 → 差速循迹 → 全丢黑线结束本次弯道
+   灰度数据 Gray_Data_Get() 为 8 位：bit0=D1 … bit7=D8，左~右 1~8 路，白底=0、黑线=1   */
 void Task_2(void)
 {
+    gray = Gray_Data_Get();
+    angle_z =  GyroZ_Integrate(Gyro_Z_Filter((float)Mpu_Data.Gyro_Z), GyroZ_Bias_Get());
+    if(arc_finish == 2 && Gray_Data_Get() == 0 && arc_lost_cnt >= ARC_LOST_JUDGEMENT)
+    // 已走完两次弯道且6帧全丢黑线：任务2结束，停车
+    {
+        Car_Stop();
+        Task_x = 0;
+        bee_flag = 1;
+        return;
+    }
+
+    // 第一次出弧后的右转调整：原地缓慢右转，直到积分航向角降到 TURN_ADJUST_ANGLE(-175°)
+    // 角度已在函数开头全程积分，这里直接判 angle_z，含return,期间独占控制,不走直道
+    if(turn_flag)
+    {
+        if(angle_z <= TURN_ADJUST_ANGLE)// 右调是负角，所以 <
+        {
+            //调整到位：停车 → 清编码器/航向角积分/滤波 → 切回直道
+            Car_Stop();
+            Encoder_Data_Clear();
+            Angle_Z_Clear();
+            GyroZ_Filter_Clear();
+            angle_z = 0.0f;
+            arc_lost_cnt = 0;   //清丢线计数，避免第二段弯道用残留值误判出弧
+            turn_flag = 0;
+            straight_flag = 1;
+            arc_flag = 0;
+            straight_init = 1;
+        }
+        else
+        {
+            //原地右转：左轮前进(MOTORA 正)、右轮后退(MOTORB 负) → 顺时针 → angle_z 递减
+            Motor_SetPwm(MOTORA,  TURN_ADJUST_PWM);
+            Motor_SetPwm(MOTORB, -TURN_ADJUST_PWM);
+        }
+        return;
+    }
+
+    //直道段：复用 Task_1 走直线，清零在刚进直道时做一次
+    if(straight_flag)
+    {
+        if(straight_init)
+        {
+            Encoder_Data_Clear();
+            Angle_Z_Clear();
+            GyroZ_Filter_Clear();
+            straight_init = 0;
+        }
+        Task_1();
+    }
+
+    // Task_1 到达终点会令 Task_x=0，任务号要回到 2，并切入弯道
+    if(!Task_x)
+    {
+        Task_x = 2;
+        
+        if(gray!=0)
+        {
+            straight_flag = 0;
+            arc_flag = 1;
+        }
+        else //走完直线确实找不到弧怎么办？
+        {
+
+        }
+    }
+
+    // 整个圆弧循迹已封装到line_follow.c
+    if(arc_flag)
+    {
+        Line_Follow_Arc(gray, angle_z);
+    }
 }
 
 void Task_3(void)

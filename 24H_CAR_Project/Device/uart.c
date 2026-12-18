@@ -11,9 +11,10 @@
 #include "mpu6050.h"
 #include "bee.h"
 #include "angle.h"
+#include "task.h"
 
 
-volatile int rx_data=0;//接收单个字节
+volatile uint8_t rx_data=0;//接收单个字节（串口一次只收 1 字节，用 uint8_t 即可）
 char rx_buffer[Buffer_Size]={0};//接收整个命令
 uint8_t rxdata_length=0;//已接收数据的长度
 volatile uint8_t rxfin_flag=0;//判断接收完成标志位（1-接收完成；0-未完成）
@@ -26,7 +27,7 @@ volatile float target_speed=0.0f;//目标速度
 void BlueTooth_Init(void)
 {
 
-    HAL_UART_Receive_IT(&huart_bluetooth,(uint8_t*)&rx_data,1);
+    HAL_UART_Receive_IT(&huart_bluetooth,(uint8_t*)&rx_data,1);  /* 强转去掉 volatile 以匹配 HAL 参数 */
 
 }
 
@@ -73,7 +74,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     
         }
 
-        HAL_UART_Receive_IT(&huart_bluetooth,(uint8_t*)&rx_data,1);//再次开启接收中断
+        HAL_UART_Receive_IT(&huart_bluetooth,(uint8_t*)&rx_data,1);  /* 强转去掉 volatile 以匹配 HAL 参数 *///再次开启接收中断
 
 
     }
@@ -95,37 +96,31 @@ void Data_Analyse(void)
         if(strcmp(rx_buffer,"T1")==0)
         {
             Task_x=1;
-            Encoder_Data_Clear();
-            Angle_Z_Clear();
-            GyroZ_Filter_Clear();
+            Task_Reset();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T1,OK\n",6);
         }
         else if(strcmp(rx_buffer,"T2")==0)
         {
             Task_x=2;
-            Encoder_Data_Clear();
-            Angle_Z_Clear();
+            Task_Reset();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T2,OK\n",6);
         }
         else if(strcmp(rx_buffer,"T3")==0)
         {
             Task_x=3;
-            Encoder_Data_Clear();
-            Angle_Z_Clear();
+            Task_Reset();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T3,OK\n",6);
         }
         else if(strcmp(rx_buffer,"T4")==0)
         {
             Task_x=4;
-            Encoder_Data_Clear();
-            Angle_Z_Clear();
+            Task_Reset();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T4,OK\n",6);
         }
         else if(strcmp(rx_buffer,"STOP")==0)
         {
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"STOP,OK\n",8);
-            Motor_Set(MOTORA,0);
-            Motor_Set(MOTORB,0);
+            Car_Stop();
             Task_x=0;
             /*调参，调完删*/
             Enable_flag=0;
@@ -228,12 +223,15 @@ void BT_SendString(void){
         int speed_r = (int)(Encoder_Speed_Get(MOTORB));
         int distance_l = (int)(Encoder_Distance_Get(MOTORA));
         int distance_r = (int)(Encoder_Distance_Get(MOTORB));
+        int gyro_z_debias;
         static char buffer[200]={0};
-        uint8_t Gray= Gray_Data_Get();
+        static char gray_str[9]={0};                  /* 8 位二进制字符 + '\0' */
+        uint8_t Gray = Gray_Data_Get();
+        Gray_Data_Trans_Str(Gray, gray_str);     /* 0xDD -> "11011101" */
         /* Z 轴角速度去零偏：原始值 - 零偏（零偏带符号，直接相减保留正负） */
-        const int gyro_z_debias = (int)((float)Mpu_Data.Gyro_Z - GyroZ_Bias_Get());
+        gyro_z_debias = (int)((float)Mpu_Data.Gyro_Z - GyroZ_Bias_Get());
         //sprintf(buffer,"L:%d, R:%d\r\n Accel_X:%d, Accel_Y:%d, Accel_Z:%d\r\n Gyro_X:%d, Gyro_Y:%d, Gyro_Z:%d\r\n Gray:%d\r\n",l,r,Mpu_Data.Accel_X,Mpu_Data.Accel_Y,Mpu_Data.Accel_Z,Mpu_Data.Gyro_X,Mpu_Data.Gyro_Y,Mpu_Data.Gyro_Z,Gray);
-        sprintf(buffer,"Speed   L:%d, R:%d\r\nDistance L:%d, R:%d\r\n Gyro_Z:%d  Gray:%d\r\n",speed_l,speed_r,distance_l,distance_r,gyro_z_debias,Gray);
+        sprintf(buffer,"Speed   L:%d, R:%d\r\nDistance L:%d, R:%d\r\n Gyro_Z:%d  Gray:%s\r\n",speed_l,speed_r,distance_l,distance_r,gyro_z_debias,gray_str);
         /*用于调左轮参数，DP为Delta_P，TS为目标速度*/
         // sprintf(buffer,"Speed   L:%d\r\n,output L:%d\r\n,TS=%d,last_error=%d,fil_speed=%d,DP=%d.%02d\r\n,Kp=%d,Ki=%d\r\n",speed_l,(int)Speed_PI_L.output,(int)target_speed,(int)Speed_PI_L.last_error,(int)Speed_PI_L.fil_speed,(int)DP,(int)(DP*100)%100,(int)Speed_PI_L.Kp,(int)(Speed_PI_L.Kp*100)%100,(int)Speed_PI_L.Ki,(int)(Speed_PI_L.Ki*100)%100);
         /*调右轮*/

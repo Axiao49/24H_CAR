@@ -8,6 +8,7 @@
 
 void Gray_PinState_Get(void);
 uint8_t Gray_Data_Get(void);
+void Gray_Data_Trans_Str(uint8_t data, char *out);
 
 
 #endif

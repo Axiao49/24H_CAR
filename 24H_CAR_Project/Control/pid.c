@@ -2,31 +2,6 @@
 #include "encoder.h"
 #include "motor.h"
 #include "pid.h"
-/*typedef struct{
-
-    float Kp;
-    float Ki;
-
-    //上一次的误差
-    float last_error;
-
-    //误差累计值
-    float integral;
-
-    //滤波权重
-    float fil_speed_weight;
-    
-    //过滤后的速度
-    float fil_speed;
-    
-    //最后输出值，是pwm的占空比而非速度
-    float output;
-    float last_output;
-
-    //判断是否是第一次获取实际值
-    uint8_t Speed_fil_flag;
-
-}Speed_PI;*/
 
 /*左轮速度PI控制器*/
 Speed_PI Speed_PI_L;
