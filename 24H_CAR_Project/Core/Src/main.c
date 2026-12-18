@@ -39,8 +39,9 @@
 #include "uart.h"
 #include "gray.h"
 #include "angle.h"
-#include "Task.h"
+#include "task.h"
 #include "pid.h"
+#include "app.h"
 
 #include "params.h"
 #include <stdio.h>
@@ -130,9 +131,8 @@ int main(void)
   GyroZ_Bias_Calibrate(SAMPLE_COUNT);
   //开机要水平静置，等待采样去偏，蜂鸣器响后才能下一步
   bee_flag=1;//零偏采样提示
-  Speed_PI_Init(&Speed_PI_L,SPEED_KP,SPEED_KI_L,SPEED_FIL_WEIGHT);
-  Speed_PI_Init(&Speed_PI_R,SPEED_KP,SPEED_KI_R,SPEED_FIL_WEIGHT);
-
+  Speed_PI_Init(&Speed_PI_L,MOTORA,SPEED_KP,SPEED_KI_L,SPEED_FIL_WEIGHT);
+  Speed_PI_Init(&Speed_PI_R,MOTORB,SPEED_KP,SPEED_KI_R,SPEED_FIL_WEIGHT);
   /* USER CODE END 2 */
 
   /* Infinite loop */

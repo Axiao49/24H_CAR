@@ -98,9 +98,9 @@
 /*右转调整的左右轮占空比大小(0~100)：MOTORA左轮取正前进、MOTORB右轮取负后退，实现原地右转；值越小越慢*/
 #define TURN_ADJUST_PWM     25
 /*Control - speed PI*/
-#define SPEED_KP            0.6f
-#define SPEED_KI_L          0.01f
-#define SPEED_KI_R          0.02f
+#define SPEED_KP            1.7f
+#define SPEED_KI_L          0.11f
+#define SPEED_KI_R          0.11f
 #define SPEED_FIL_WEIGHT    0.3f
 
 /*Device - bee*/
@@ -178,8 +178,8 @@ extern uint8_t Task_x;
 #define PWM_OUTPUT_LOWLIMIT (-100.0f)
 
 /*I积分项输出限幅*/
-#define SPEED_I_UPLIMIT 60.0f
-#define SPEED_I_LOWLIMIT (-60.0f)
+#define SPEED_I_UPLIMIT 100.0f
+#define SPEED_I_LOWLIMIT (-100.0f)
 
 
 #endif

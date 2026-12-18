@@ -3,6 +3,9 @@
 
 #include "main.h"
 
+void Speed_Control(Speed_PI *pi,float target_speed);
+void Speed_Task (float target_speed);
+
 
 
 #endif
