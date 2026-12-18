@@ -160,7 +160,7 @@ int main(void)
      
      if(now-bee_tick>=BEE_MS&&bee_WaitToStop==1)  bee_stop();
 
-     /* 每 BT_REPORT_MS 回传一次灰度 + 左右轮速度 */
+     /* 每 BT_REPORT_MS 回传一次灰度，速度等数据 */
       if(now-Uart_BT_Tick>=BT_REPORT_MS)
      {
          Uart_BT_Tick=now;

@@ -3,101 +3,108 @@
 #include "tim.h"
 #include "motor.h"
 #include "params.h"
+#include "pid.h"
 
-int Motor_L_Pwm_Ccr=0;
-int Motor_R_Pwm_Ccr=0;
+// 比较寄存器值CCR 是 16 位正整数，所以用 uint16_t
+uint16_t Motor_L_Pwm_Ccr = 0;
+uint16_t Motor_R_Pwm_Ccr = 0;
 
-
-/*函数：根据pwm占空比设置电机A/B速度*/
-/*输入：motor - 电机标识，speed - pwm的占空比（正负代表方向，正/负向最大为100/-100）*/
-/*MORTORA - 电机A，MOTORB - 电机B*/
-/*0<speed<100 - 电机正转，-100<speed<0 - 电机反转，speed=0 - 电机停止*/
-void Motor_Set(int motor, int speed)
+// 占空比绝对值(0~100) 转 CCR：一般 duty = CCR / (ARR+1), CCR = (ARR+1) * duty / 100 
+// 用 uint32_t 做中间计算避免溢出，再转成 uint16_t
+static uint16_t Motor_Duty_To_Ccr(int duty)
 {
+    uint32_t ccr = (uint32_t)(Motor_Pwm_Arr + 1) * (uint32_t)duty / 100u;
 
-    //pwm阈值限定
-    if(speed>100)
+    if(ccr > (uint32_t)Motor_Pwm_Arr)  
     {
-        speed=100;
+        ccr = (uint32_t)Motor_Pwm_Arr;
     }
-    else if(speed<-100)
+    return (uint16_t)ccr;
+}
+
+// 函数：直接设置电机 PWM 占空比，不用 PI，用于停车等需要立即生效的场景
+// 输入：motor - MOTORA/MOTORB，speed - 占空比(-100~100，正负代表方向)
+void Motor_SetPwm(int motor, int speed)
+{
+    /* 占空比限幅到 -100~100 */
+    if(speed > 100)
     {
-        speed=-100;
+        speed = 100;
+    }
+    else if(speed < -100)
+    {
+        speed = -100;
     }
 
-
-    if(motor==MOTORA)
+    if(motor == MOTORA)
     {
-        
-        if(speed>0)
+        /* 用占空比的正负决定方向引脚 */
+        if(speed > 0)
         {
             HAL_GPIO_WritePin(MOTOR_L_IN1_PORT,MOTOR_L_IN1_PIN,GPIO_PIN_SET);
             HAL_GPIO_WritePin(MOTOR_L_IN2_PORT,MOTOR_L_IN2_PIN,GPIO_PIN_RESET);
-
         }
-        else if(speed<0)
+        else if(speed < 0)
         {
             HAL_GPIO_WritePin(MOTOR_L_IN1_PORT,MOTOR_L_IN1_PIN,GPIO_PIN_RESET);
             HAL_GPIO_WritePin(MOTOR_L_IN2_PORT,MOTOR_L_IN2_PIN,GPIO_PIN_SET);
-
         }
         else
         {
             HAL_GPIO_WritePin(MOTOR_L_IN1_PORT,MOTOR_L_IN1_PIN,GPIO_PIN_RESET);
             HAL_GPIO_WritePin(MOTOR_L_IN2_PORT,MOTOR_L_IN2_PIN,GPIO_PIN_RESET);
-
-        }
-        
-        //CCR=(ARR+1)*（目标速度的绝对值/最大速度100）
-        Motor_L_Pwm_Ccr=(Motor_Pwm_Arr+1)*abs(speed)/100;
-
-        //CCR阈值限定
-        if(Motor_L_Pwm_Ccr>Motor_Pwm_Arr)
-        {
-            Motor_L_Pwm_Ccr=Motor_Pwm_Arr;
-
         }
 
-        __HAL_TIM_SET_COMPARE(&htim1,TIM_CHANNEL_1,Motor_L_Pwm_Ccr);
-
+        Motor_L_Pwm_Ccr = Motor_Duty_To_Ccr(abs(speed));   /* 取绝对值算占空比大小 */
+        __HAL_TIM_SET_COMPARE(&htim1,TIM_CHANNEL_1,(uint32_t)Motor_L_Pwm_Ccr);
     }
-    else if(motor==MOTORB)
+    else if(motor == MOTORB)
     {
-
-        
-
-        if(speed>0)
+        if(speed > 0)
         {
-            HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_SET);
             HAL_GPIO_WritePin(MOTOR_R_IN1_PORT,MOTOR_R_IN1_PIN,GPIO_PIN_RESET);
-
+            HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_SET);
         }
-        else if(speed<0)
+        else if(speed < 0)
         {
-            HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_RESET);
             HAL_GPIO_WritePin(MOTOR_R_IN1_PORT,MOTOR_R_IN1_PIN,GPIO_PIN_SET);
-
+            HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_RESET);
         }
         else
         {
             HAL_GPIO_WritePin(MOTOR_R_IN1_PORT,MOTOR_R_IN1_PIN,GPIO_PIN_RESET);
             HAL_GPIO_WritePin(MOTOR_R_IN2_PORT,MOTOR_R_IN2_PIN,GPIO_PIN_RESET);
-
         }
 
-        Motor_R_Pwm_Ccr=(Motor_Pwm_Arr+1)*abs(speed)/100;
-
-        if(Motor_R_Pwm_Ccr>Motor_Pwm_Arr)
-        {
-            Motor_R_Pwm_Ccr=Motor_Pwm_Arr;
-            
-        }
-        __HAL_TIM_SET_COMPARE(&htim1,TIM_CHANNEL_4,Motor_R_Pwm_Ccr);
-
+        Motor_R_Pwm_Ccr = Motor_Duty_To_Ccr(abs(speed));
+        __HAL_TIM_SET_COMPARE(&htim1,TIM_CHANNEL_4,(uint32_t)Motor_R_Pwm_Ccr);
     }
-
-
 }
 
+void Car_Stop(void)
+{
+    __HAL_TIM_SET_COMPARE(&htim1,TIM_CHANNEL_1,0);
+    __HAL_TIM_SET_COMPARE(&htim1,TIM_CHANNEL_4,0);
+}
 
+// 函数：用 PI 的电机设置，PI 全程 float，最后写电机时才强转 int
+// 输入：motor - MOTORA/MOTORB，target_speed - 目标速度，actual_speed - 编码器实测速度
+void Motor_Set(int motor, float target_speed, float actual_speed)
+{
+    float pwm;
 
+    if(motor == MOTORA)
+    {
+        pwm = Speed_PI_Update(&Speed_PI_L, target_speed, actual_speed);
+    }
+    else if(motor == MOTORB)
+    {
+        pwm = Speed_PI_Update(&Speed_PI_R, target_speed, actual_speed);
+    }
+    else
+    {
+        return;
+    }
+
+    Motor_SetPwm(motor, (int)pwm);    /* 唯一一次 float -> int 强转 */
+}

@@ -49,7 +49,7 @@ float GyroZ_Bias_Get(void)
 static float gyro_z_fil = 0.0f;
 static uint8_t gyro_z_fil_init = 0;
 
-/*函数：MPU6050 绕 Z 轴角速度一阶低通滤波*/
+/*函数：Z 轴角速度一阶低通滤波*/
 /*输入：raw - 当前 Z 轴角速度原始值（带符号），输出：滤波后的 Z 轴角速度*/
 float Gyro_Z_Filter(float raw)
 {

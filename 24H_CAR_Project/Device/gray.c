@@ -44,3 +44,15 @@ uint8_t Gray_Data_Get(void)
     return data;
 }
 
+// 函数：把 8 位灰度数据转成字符串，比如这样的形式：11011101 左 D1 右 D8
+void Gray_Data_Trans_Str(uint8_t gray_data, char *out)
+{
+    uint8_t i;
+
+    for(i = 0; i < 8; i++)
+    {
+        out[i] = ((gray_data >> i) & 0x01u) ? '1' : '0';   /* bit0=D1 放最左 */
+    }
+    out[8] = '\0';
+}
+

@@ -8,27 +8,28 @@
 /*Device - motor*/
 /*电机A驱动左轮*/
 #define MOTORA 1
-/*AIN1*/
+// AIN1，控制左轮正转，向前
 #define MOTOR_L_IN1_PORT GPIOB
 #define MOTOR_L_IN1_PIN GPIO_PIN_14
-/*AIN2*/ 
+// AIN2，控制左轮反转，向后
 #define MOTOR_L_IN2_PORT GPIOB
 #define MOTOR_L_IN2_PIN GPIO_PIN_15
-#define SPEED_L_INIT 24.0f
+// 直线基础速度(cm/s)。闭环下左右取相同值，靠角度环纠偏；若机械上确有跑偏，可单独微调其中一路
+#define SPEED_L_INIT 45.0f // 左轮基础速度
 
 /*电机B驱动右轮*/
 #define MOTORB 2
-/*BIN1*/
+//BIN1， 控制右轮正转，实际向后
 #define MOTOR_R_IN1_PORT GPIOB
 #define MOTOR_R_IN1_PIN GPIO_PIN_13
-/*BIN2*/
+//BIN2，控制右轮反转，实际向前
 #define MOTOR_R_IN2_PORT GPIOB
 #define MOTOR_R_IN2_PIN GPIO_PIN_12
 
-#define SPEED_R_INIT 20.0f
+#define SPEED_R_INIT 44.0f // 右轮基础速度
 
 /*PWM arr*/
-#define Motor_Pwm_Arr (7200-1)
+#define Motor_Pwm_Arr (7200-1) // 寄存器自动重装载值，一个pwm周期
 
 
 
@@ -62,17 +63,40 @@
 /*Z 轴角速度一阶低通滤波权重 α（0~1）：小则平滑，大则跟随快*/
 #define MPU_FILTER_WEIGHT   0.5f
 
-/*Control - task*/
+/*直线纠偏*/
 /*航向角纠偏死区（度）与纠偏系数*/
-#define ANGLE_DEADZONE      1.0f
-#define ANGLE_KP            2.2f
+#define ANGLE_DEADZONE      2.0f
+#define ANGLE_KP            2.0f
 /*左右轮里程差纠偏死区（cm）与纠偏系数*/
 #define DIST_DEADZONE       2.0f
 #define DIST_KP             1.7f
 /*停车里程阈值（cm）*/
-#define STOP_DIST_NEAR      90.0f
-#define STOP_DIST_FAR       110.0f
+#define STOP_DIST_NEAR      90.0f  // 结合黑线判断
+#define STOP_DIST_FAR       110.0f // 找不到黑线，被迫停车
 
+/*Control - line follow（弯道灰度循迹）*/
+/*D1~D8 权重：左负右正；权重不一定要对称，后期调试可改
+  黑线偏左 -> 偏差为负 -> 左轮减速右轮加速（左转）；黑线偏右 -> 偏差为正 -> 右转 */
+#define LINE_DEV_D1         (-5.0f)
+#define LINE_DEV_D2         (-4.0f)
+#define LINE_DEV_D3         (-2.0f)
+#define LINE_DEV_D4         (-1.0f)
+#define LINE_DEV_D5         ( 1.0f)
+#define LINE_DEV_D6         ( 2.0f)
+#define LINE_DEV_D7         ( 4.0f)
+#define LINE_DEV_D8         ( 5.0f)
+/*循迹基础速度（左/右）与偏差系数：偏差越大左右轮速差越大 */
+#define LINE_SPEED_L        35.0f
+#define LINE_SPEED_R        35.0f
+#define LINE_DEV_KP         5.0f
+
+/*丢线判据*/
+#define ARC_LOST_JUDGEMENT   6 // 丢线帧数
+#define ANGLE_JUDGEMENT 155.0f // 圆弧上的的积分航向角判据
+/*第一次出弧后的车身右转调整：原地缓慢右转，直到积分航向角达到该值（度，负=顺时针/右转）*/
+#define TURN_ADJUST_ANGLE   (-176.0f)
+/*右转调整的左右轮占空比大小(0~100)：MOTORA左轮取正前进、MOTORB右轮取负后退，实现原地右转；值越小越慢*/
+#define TURN_ADJUST_PWM     25
 /*Control - speed PI*/
 #define SPEED_KP            1.7f
 #define SPEED_KI_L          0.11f
