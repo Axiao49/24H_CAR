@@ -142,9 +142,12 @@ void Data_Analyse(void)
         }
          else if(strcmp(rx_buffer,"CLEAR")==0)
         {
-            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"ENCODER_CLEAR,OK\n",17);
+            HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"CLEAR,OK\n",9);
             Encoder_Data_Clear();
+            Angle_Z_Clear();
+            GyroZ_Filter_Clear();
         }
+        
         
         else if(strcmp(rx_buffer,"LRESET")==0)
         {
@@ -173,19 +176,10 @@ void Data_Analyse(void)
     }
 
 void BT_SendString(void){
-        int speed_l = (int)(Encoder_Speed_Get(MOTORA));
-        int speed_r = (int)(Encoder_Speed_Get(MOTORB));
-        int distance_l = (int)(Encoder_Distance_Get(MOTORA));
-        int distance_r = (int)(Encoder_Distance_Get(MOTORB));
-        int gyro_z_debias;
-        static char buffer[200]={0};
-        static char gray_str[9]={0};                  /* 8 位二进制字符 + '\0' */
-        uint8_t Gray = Gray_Data_Get();
-        Gray_Data_Trans_Str(Gray, gray_str);     /* 0xDD -> "11011101" */
-        /* Z 轴角速度去零偏：原始值 - 零偏（零偏带符号，直接相减保留正负） */
-        gyro_z_debias = (int)((float)Mpu_Data.Gyro_Z - GyroZ_Bias_Get());
+       
+        static char buffer[32]={0};
         //sprintf(buffer,"L:%d, R:%d\r\n Accel_X:%d, Accel_Y:%d, Accel_Z:%d\r\n Gyro_X:%d, Gyro_Y:%d, Gyro_Z:%d\r\n Gray:%d\r\n",l,r,Mpu_Data.Accel_X,Mpu_Data.Accel_Y,Mpu_Data.Accel_Z,Mpu_Data.Gyro_X,Mpu_Data.Gyro_Y,Mpu_Data.Gyro_Z,Gray);
-        sprintf(buffer,"Speed   L:%d, R:%d\r\nDistance L:%d, R:%d\r\n Gyro_Z:%d  Gray:%s\r\n",speed_l,speed_r,distance_l,distance_r,gyro_z_debias,gray_str);
+        sprintf(buffer,"Angle_Z:%d\r\n", (int)Angle_Z_Get());   /* 每500ms回传一次整数积分航向角，只读不积分 */
         /*用于调左轮参数，DP为Delta_P，TS为目标速度*/
         // sprintf(buffer,"Speed   L:%d.%02d,,output L:%d.%02d\r\n, TS=%d,fil_speed=%d.%02d\r\n,Kp=%d.%02d,Ki=%d.%02d,La=0.%01d\r\n",(int)speed_l,(int)(speed_l*100)%100,(int)Speed_PI_L.output,(int)(Speed_PI_L.output*100)%100,(int)target_speed,(int)Speed_PI_L.fil_speed,(int)(Speed_PI_L.fil_speed*100)%100,(int)Speed_PI_L.Kp,(int)(Speed_PI_L.Kp*100)%100,(int)Speed_PI_L.Ki,(int)(Speed_PI_L.Ki*100)%100,(int)(Speed_PI_L.fil_weight*10)%10);
         /*调右轮*/

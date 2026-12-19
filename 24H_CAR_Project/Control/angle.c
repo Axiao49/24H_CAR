@@ -9,10 +9,10 @@
 #include "math.h"
 #include "pid.h"
 
-/* Z 轴角速度零偏（原始 LSB，带符号：可能为 + 也可能为 -） */
+// Z 轴角速度零偏（原始 LSB，带符号）
 static float gyro_z_bias = 0.0f;
 
-/* Z 轴累计航向角（单位：度，+ 逆时针 / - 顺时针） */
+// Z 轴累计航向角（单位：度，+ 逆时针 / - 顺时针）
 static float angle_z = 0.0f;
 
 

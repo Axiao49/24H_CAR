@@ -52,8 +52,7 @@ void Task_1(void)
     float dist_l, dist_r, dist_diff;
     float speed_l, speed_r, corr;
 
-    // 1.获取滤波且去零偏后的角速度，积分航向角
-    GyroZ_Integrate(Gyro_Z_Filter((float)Mpu_Data.Gyro_Z), GyroZ_Bias_Get());
+    // 1.读取主循环已积分好的航向角（积分统一在 main.c 每10ms做，此处只读）
     angle_z = Angle_Z_Get();
 
     // 2.速度
@@ -89,8 +88,8 @@ void Task_1(void)
     Motor_Set(MOTORB, speed_r, Encoder_Speed_Get(MOTORB));
 
     // 6.停车条件：里程达标且检测到黑线，或里程严重超标
-    if((dist_l > STOP_DIST_NEAR && dist_r > STOP_DIST_NEAR && Gray_Data_Get() != 0)
-       || (dist_l > STOP_DIST_FAR && dist_r > STOP_DIST_FAR))
+    if(((Task_x = 1 || Task_x == 2) && dist_l > STOP_DIST_NEAR && dist_r > STOP_DIST_NEAR && !Gray_Data_Get() )
+       || (dist_l > STOP_DIST_FAR_TASK_1 && dist_r > STOP_DIST_FAR_TASK_1))
     {
         Car_Stop();
         bee_flag = 1;
@@ -99,13 +98,14 @@ void Task_1(void)
 }
 
 
+
 /* 函数：弯道灰度循迹
    流程：直道复用 Task_1 → 直道结束后进入弯道 → 8 路灰度加权求偏差 → 差速循迹 → 全丢黑线结束本次弯道
    灰度数据 Gray_Data_Get() 为 8 位：bit0=D1 … bit7=D8，左~右 1~8 路，白底=0、黑线=1   */
 void Task_2(void)
 {
     gray = Gray_Data_Get();
-    angle_z =  GyroZ_Integrate(Gyro_Z_Filter((float)Mpu_Data.Gyro_Z), GyroZ_Bias_Get());
+    angle_z = Angle_Z_Get();   // 只读主循环积分好的航向角，不重复积分
     if(arc_finish == 2 && Gray_Data_Get() == 0 && arc_lost_cnt >= ARC_LOST_JUDGEMENT)
     // 已走完两次弯道且6帧全丢黑线：任务2结束，停车
     {
@@ -116,12 +116,12 @@ void Task_2(void)
     }
 
     // 第一次出弧后的右转调整：原地缓慢右转，直到积分航向角降到 TURN_ADJUST_ANGLE(-175°)
-    // 角度已在函数开头全程积分，这里直接判 angle_z，含return,期间独占控制,不走直道
+    // 角度在函数开头全程积分，这里直接判 angle_z，含return,期间独占控制,不走直道
     if(turn_flag)
     {
-        if(angle_z <= TURN_ADJUST_ANGLE)// 右调是负角，所以 <
+        if(angle_z <= TURN_ADJUST_ANGLE)// 右调是负角，所以是 <
         {
-            //调整到位：停车 → 清编码器/航向角积分/滤波 → 切回直道
+            //调整到位：停车 → 清编码器,航向角积分,滤波-> 切回直道
             Car_Stop();
             Encoder_Data_Clear();
             Angle_Z_Clear();
@@ -178,8 +178,9 @@ void Task_2(void)
     }
 }
 
-void Task_3(void)
+void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°，A-C-B: B点处应积分到 +215°
 {
+    
 }
 
 void Task_4(void)
