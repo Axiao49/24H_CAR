@@ -44,8 +44,8 @@
 #include "app.h"
 
 #include "params.h"
-#include <stdio.h>
-#include <string.h>
+#include "stdio.h"
+#include "string.h"
 
 
 
@@ -69,8 +69,13 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */  
+
+// 主循环用到的时基和任务状态机变量
+
 uint32_t Uart_BT_Tick=0,Period_Tick=0,now=0;
+
 uint8_t Task_x = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
