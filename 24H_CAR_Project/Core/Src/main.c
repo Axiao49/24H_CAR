@@ -153,10 +153,12 @@ int main(void)
      
      if(now-Period_Tick >= Period )
      {
-        Period_Tick=now;
-        Encoder_Data_Update();
-        MPU_RawData();
-        Switch_Task(Task_x);
+       Period_Tick=now;
+       Encoder_Data_Update();
+       MPU_RawData();
+       //全局积分航向角，每10ms一次，步长恒定0.01s，任务与回传只读不积分，方便调用也保证精度
+       GyroZ_Integrate(Gyro_Z_Filter((float)Mpu_Data.Gyro_Z), GyroZ_Bias_Get());
+       Switch_Task(Task_x);
      }
 
      //只要令 bee_flag = 1或发送 BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的

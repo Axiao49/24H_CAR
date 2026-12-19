@@ -72,19 +72,20 @@
 #define DIST_KP             1.7f
 /*停车里程阈值（cm）*/
 #define STOP_DIST_NEAR      90.0f  // 结合黑线判断
-#define STOP_DIST_FAR       110.0f // 找不到黑线，被迫停车
+#define STOP_DIST_FAR_TASK_1       110.0f // 任务1 找不到黑线，被迫停车
+#define STOP_DIST_FAR_TASK_3       130.0f // 任务3 距离判据
 
 /*Control - line follow（弯道灰度循迹）*/
 /*D1~D8 权重：左负右正；权重不一定要对称，后期调试可改
   黑线偏左 -> 偏差为负 -> 左轮减速右轮加速（左转）；黑线偏右 -> 偏差为正 -> 右转 */
-#define LINE_DEV_D1         (-5.0f)
+#define LINE_DEV_D1         (-6.0f)
 #define LINE_DEV_D2         (-4.0f)
 #define LINE_DEV_D3         (-2.0f)
 #define LINE_DEV_D4         (-1.0f)
 #define LINE_DEV_D5         ( 1.0f)
 #define LINE_DEV_D6         ( 2.0f)
 #define LINE_DEV_D7         ( 4.0f)
-#define LINE_DEV_D8         ( 5.0f)
+#define LINE_DEV_D8         ( 6.0f)
 /*循迹基础速度（左/右）与偏差系数：偏差越大左右轮速差越大 */
 #define LINE_SPEED_L        35.0f
 #define LINE_SPEED_R        35.0f
@@ -94,7 +95,7 @@
 #define ARC_LOST_JUDGEMENT   6 // 丢线帧数
 #define ANGLE_JUDGEMENT 155.0f // 圆弧上的的积分航向角判据
 /*第一次出弧后的车身右转调整：原地缓慢右转，直到积分航向角达到该值（度，负=顺时针/右转）*/
-#define TURN_ADJUST_ANGLE   (-176.0f)
+#define TURN_ADJUST_ANGLE   (-178.0f)
 /*右转调整的左右轮占空比大小(0~100)：MOTORA左轮取正前进、MOTORB右轮取负后退，实现原地右转；值越小越慢*/
 #define TURN_ADJUST_PWM     25
 /*Control - speed PI*/
