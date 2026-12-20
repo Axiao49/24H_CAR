@@ -25,7 +25,7 @@ float GyroZ_Bias_Calibrate(uint16_t sample_count)
 
     if(sample_count == 0)
     {
-        sample_count = 1;                 //防止除 0
+        sample_count = 1;                 // 防止除 0
     }
 
     for(i = 0; i < sample_count; i++)

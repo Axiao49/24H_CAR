@@ -6,18 +6,19 @@
 #include "math.h"
 
 // 圆弧循迹状态变量
-uint8_t arc_flag     = 0;   // 弯道标志：1=圆弧循迹中
-uint8_t arc_finish   = 0;   // 已完成弯道数
-uint8_t arc_lost_cnt = 0;   // 连续全丢黑线帧数
-uint8_t turn_flag    = 0;   // 第一次出弧后右转调整标志：1 = 调整中
-
+uint8_t arc_flag     = 0;     // 弯道标志：1=圆弧循迹中
+uint8_t arc_finish   = 0;     // 已完成弯道数
+uint8_t arc_lost_cnt = 0;     // 连续全丢黑线帧数
+uint8_t turn_flag_ing   = 0;  // 第一次出弧后右转调整标志：1 = 调整中
+uint8_t X_turn_cnt = 0;       // X形转角计数
 /*复位圆弧状态：下发任务指令 / Task_Reset 时调用，保证任务可重复执行*/
 void Line_Follow_Reset(void)
 {
     arc_flag     = 0;
     arc_finish   = 0;
     arc_lost_cnt = 0;
-    turn_flag    = 0;
+    turn_flag_ing    = 0;
+    X_turn_cnt = 0;
 }
 
 /*函数：整个圆弧循迹
@@ -56,26 +57,27 @@ void Line_Follow_Arc(uint8_t gray, float angle)
     Motor_Set(MOTORB, speed_r, Encoder_Speed_Get(MOTORB));
 
     // 全丢黑线：逐帧计数
-    if(gray == 0)
+    if(!gray)
     {
         arc_lost_cnt++;
         if(arc_lost_cnt >= ARC_LOST_JUDGEMENT && fabsf(angle) > ANGLE_JUDGEMENT)
         {
             arc_finish++;
             arc_flag = 0;
+            bee_flag = 1;
             if(arc_finish == 1)
             {
-                //第一次出弧：不直接进直道，先原地右转调整车身到 -175°
+                //第一次出弧：不直接进直道，先原地右转调整车身到 -178°上下
                 //航向角不清零（Task_2 开头全程积分，从当前值继续减到目标）
-                turn_flag = 1;
+                turn_flag_ing = 1;
                 Car_Stop();
             }
-            else
+            else if(arc_finish == 2)
             {
                 //第二次出弧：停车结束
                 Car_Stop();
                 Task_x = 0;
-                bee_flag = 1;
+                return;
             }
         }
     }

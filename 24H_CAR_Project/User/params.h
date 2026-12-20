@@ -65,15 +65,15 @@
 
 /*直线纠偏*/
 /*航向角纠偏死区（度）与纠偏系数*/
-#define ANGLE_DEADZONE      2.0f
+#define ANGLE_DEADZONE      1.0f
 #define ANGLE_KP            2.0f
 /*左右轮里程差纠偏死区（cm）与纠偏系数*/
-#define DIST_DEADZONE       2.0f
+#define DIST_DEADZONE       1.5f
 #define DIST_KP             1.7f
 /*停车里程阈值（cm）*/
-#define STOP_DIST_NEAR      90.0f  // 结合黑线判断
+#define STOP_DIST_NEAR_TASK_1      90.0f  // 结合黑线判断
 #define STOP_DIST_FAR_TASK_1       110.0f // 任务1 找不到黑线，被迫停车
-#define STOP_DIST_FAR_TASK_3       130.0f // 任务3 距离判据
+#define STOP_DIST_TASK_3       115.0f // 任务3 直线距离判据
 
 /*Control - line follow（弯道灰度循迹）*/
 /*D1~D8 权重：左负右正；权重不一定要对称，后期调试可改
@@ -92,12 +92,16 @@
 #define LINE_DEV_KP         5.0f
 
 /*丢线判据*/
-#define ARC_LOST_JUDGEMENT   6 // 丢线帧数
-#define ANGLE_JUDGEMENT 155.0f // 圆弧上的的积分航向角判据
-/*第一次出弧后的车身右转调整：原地缓慢右转，直到积分航向角达到该值（度，负=顺时针/右转）*/
-#define TURN_ADJUST_ANGLE   (-178.0f)
-/*右转调整的左右轮占空比大小(0~100)：MOTORA左轮取正前进、MOTORB右轮取负后退，实现原地右转；值越小越慢*/
-#define TURN_ADJUST_PWM     25
+#define ARC_LOST_JUDGEMENT   5 // 丢线帧数
+#define ANGLE_JUDGEMENT 152.0f // 圆弧上的的积分航向角判据
+// 第一次出弧后的车身右转调整：原地缓慢右转，直到积分航向角达到这个度数，不用180°是防止车跑到外面去了
+#define TASK_1_TURN_ADJUST_ANGLE   (-177.5f)
+//原地调整角度的左右轮占空比和原地转角大小(A,B,C)：实现原地转向
+#define TASK_3_TURN_ADJUST_ANGLE_A -30.0f
+#define TASK_3_TURN_ADJUST_ANGLE_B  210.0f
+#define TURN_ADJUST_PWM     20
+// 任务四：连续跑 Task_3（X 圈）的圈数，跑满后停车*/
+#define TASK_4_LAPS         4
 /*Control - speed PI*/
 #define SPEED_KP            1.7f
 #define SPEED_KI_L          0.11f
