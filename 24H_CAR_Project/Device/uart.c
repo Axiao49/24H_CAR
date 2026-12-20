@@ -96,24 +96,28 @@ void Data_Analyse(void)
         if(strcmp(rx_buffer,"T1")==0)
         {
             Task_x=1;
+            bee_flag = 1;
             Task_Reset();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T1,OK\n",6);
         }
         else if(strcmp(rx_buffer,"T2")==0)
         {
             Task_x=2;
+            bee_flag = 1;
             Task_Reset();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T2,OK\n",6);
         }
         else if(strcmp(rx_buffer,"T3")==0)
         {
             Task_x=3;
+            bee_flag = 1;
             Task_Reset();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T3,OK\n",6);
         }
         else if(strcmp(rx_buffer,"T4")==0)
         {
             Task_x=4;
+            bee_flag = 1;
             Task_Reset();
             HAL_UART_Transmit_IT(&huart_bluetooth,(uint8_t *)"T4,OK\n",6);
         }
