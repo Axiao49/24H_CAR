@@ -15,7 +15,7 @@
 #define MOTOR_L_IN2_PORT GPIOB
 #define MOTOR_L_IN2_PIN GPIO_PIN_15
 // 直线基础速度(cm/s)。闭环下左右取相同值，靠角度环纠偏；若机械上确有跑偏，可单独微调其中一路
-#define SPEED_L_INIT 45.0f // 左轮基础速度
+#define SPEED_L_INIT 40.0f // 左轮基础速度
 
 /*电机B驱动右轮*/
 #define MOTORB 2
@@ -26,7 +26,7 @@
 #define MOTOR_R_IN2_PORT GPIOB
 #define MOTOR_R_IN2_PIN GPIO_PIN_12
 
-#define SPEED_R_INIT 44.0f // 右轮基础速度
+#define SPEED_R_INIT 39.0f // 右轮基础速度
 
 /*PWM arr*/
 #define Motor_Pwm_Arr (7200-1) // 寄存器自动重装载值，一个pwm周期
@@ -73,7 +73,8 @@
 /*停车里程阈值（cm）*/
 #define STOP_DIST_NEAR_TASK_1      90.0f  // 结合黑线判断
 #define STOP_DIST_FAR_TASK_1       110.0f // 任务1 找不到黑线，被迫停车
-#define STOP_DIST_TASK_3       115.0f // 任务3 直线距离判据
+#define STOP_DIST_NEAR_TASK_3      118.0f // 任务3 结合黑线判断距离
+#define STOP_DIST_FAR_TASK_3       128.0f // 任务3 直线距离判据，这个长度无线就要原地转找线
 
 /*Control - line follow（弯道灰度循迹）*/
 /*D1~D8 权重：左负右正；权重不一定要对称，后期调试可改
@@ -81,25 +82,30 @@
 #define LINE_DEV_D1         (-6.0f)
 #define LINE_DEV_D2         (-4.0f)
 #define LINE_DEV_D3         (-2.0f)
-#define LINE_DEV_D4         (-1.0f)
-#define LINE_DEV_D5         ( 1.0f)
+#define LINE_DEV_D4         (-0.5f)
+#define LINE_DEV_D5         ( 0.5f)
 #define LINE_DEV_D6         ( 2.0f)
 #define LINE_DEV_D7         ( 4.0f)
 #define LINE_DEV_D8         ( 6.0f)
 /*循迹基础速度（左/右）与偏差系数：偏差越大左右轮速差越大 */
-#define LINE_SPEED_L        35.0f
-#define LINE_SPEED_R        35.0f
-#define LINE_DEV_KP         5.0f
+#define LINE_SPEED_L        37.0f
+#define LINE_SPEED_R        37.0f
+#define LINE_DEV_KP         7.0f
 
 /*丢线判据*/
-#define ARC_LOST_JUDGEMENT   5 // 丢线帧数
-#define ANGLE_JUDGEMENT 152.0f // 圆弧上的的积分航向角判据
+#define ARC_LOST_JUDGEMENT   8 // 丢线帧数
+#define LINE_LOST_STOP_JUDGEMENT 20 // 连续这么多帧丢线就要停车，重新识别
+#define LINE_SEARCH_RIGHT_FRAMES 200 // 严重丢线后先原地右调的帧数，仍找不到线再改左调
+#define LINE_SEARCH_PWM     20.0f    // 严重丢线原地找线的占空比
+#define LINE_LOST_SPEED  20.0f  // 丢线时减速调整
+#define ANGLE_JUDGEMENT 152.0f // 圆弧上的的积分航向角判据（第一段弧出弧：fabsf(angle) > 它）
+#define ARC_END_ANGLE   45.0f  // 第二段弧出弧角度判据（Task_3 D→A：积分角回到 < 它）
 // 第一次出弧后的车身右转调整：原地缓慢右转，直到积分航向角达到这个度数，不用180°是防止车跑到外面去了
-#define TASK_1_TURN_ADJUST_ANGLE   (-177.5f)
+#define TASK_1_TURN_ADJUST_ANGLE   (-178.0f)
 //原地调整角度的左右轮占空比和原地转角大小(A,B,C)：实现原地转向
-#define TASK_3_TURN_ADJUST_ANGLE_A -30.0f
-#define TASK_3_TURN_ADJUST_ANGLE_B  210.0f
-#define TURN_ADJUST_PWM     20
+#define TASK_3_TURN_ADJUST_ANGLE_A  (-30.0f)
+#define TASK_3_TURN_ADJUST_ANGLE_B  (210.0f)
+#define TURN_ADJUST_PWM     20.0f
 // 任务四：连续跑 Task_3（X 圈）的圈数，跑满后停车*/
 #define TASK_4_LAPS         4
 /*Control - speed PI*/

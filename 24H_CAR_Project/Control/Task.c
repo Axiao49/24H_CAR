@@ -114,6 +114,13 @@ void Task_1(void)
    灰度数据 Gray_Data_Get() 为 8 位：bit0=D1 … bit7=D8，左~右 1~8 路，白底=0、黑线=1   */
 void Task_2(void)
 {
+    // 任务结束守卫：两段弧已跑完（arc_finish>=2）强制停车,退出任务
+    if(arc_finish >= 2)
+    {
+        Car_Stop();
+        Task_x = 0;
+        return;
+    }
     gray = Gray_Data_Get();
     angle_z = Angle_Z_Get();   // 只读主循环积分好的航向角，不重复积分
 
@@ -169,7 +176,7 @@ void Task_2(void)
             arc_flag = 1;
         }
     }
-        // 直道已结束、找不到线没进弧、也不在出弧调整，自主寻线
+    // 直道已结束、找不到线没进弧、也不在出弧调整，自主寻线
     if(!straight_flag && !arc_flag && !turn_flag_ing)
     {
         if(gray != 0)
@@ -186,15 +193,14 @@ void Task_2(void)
     return;
     }
     
-
-    // 整个圆弧循迹已封装到line_follow.c
+    // 整个圆弧循迹已封装到line_follow.c（Task_2 模式：丢线先右调再左调）
     if(arc_flag)
     {
-        Line_Follow_Arc(gray, angle_z);
+        Line_Follow_Arc(gray, angle_z, LINE_ARC_MODE_TASK2);
     }
 }
 
-void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°，A-C-B: B点处应积分到 +215°
+void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°左右，A-C-B: B点处应积分到 +210°左右
 {
      /* 首先要全程积分航向角，丢线要用丢线帧连续判断
         起点当 cnt = 0 时，向右调整角度直至达到 宏 TASK_3_TURN_ADJUST_ANGLE_A  -32°，记一次 X_TURN_CNT
@@ -210,7 +216,7 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°�
     gray = Gray_Data_Get();
     angle_z = Angle_Z_Get();   // 只读主循环积分好的航向角，不重复积分
     
-    if(X_turn_cnt == 0)    // A点第一次转角,转向对角的C, 应调至-30°
+    if(X_turn_cnt == 0)    // A点第一次转角,转向对角的C, 应调至-30°左右
     {
         if(angle_z >TASK_3_TURN_ADJUST_ANGLE_A )
         {
@@ -223,14 +229,15 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°�
         {
             Car_Stop();
             distance_init = 1;
+            /*straight_flag = 1; 这行可以不用，因为每圈有RESET*/
             X_turn_cnt ++;
             return;
         }
     }
     
-    if(X_turn_cnt == 1 && arc_finish == 1)  // 第一次出弧后在B点调整角,转向对角的D, 应调至+211°
+    if(X_turn_cnt == 1 && arc_finish == 1)  // 第一次出弧后在B点调整角,转向对角的D, 应调至+210°左右
     {
-        if(angle_z < TASK_3_TURN_ADJUST_ANGLE_B )
+        if(angle_z < TASK_3_TURN_ADJUST_ANGLE_B)
         {
          //原地左转：左轮后退(MOTORA 负)、右轮前进(MOTORB 正) → 逆时针 → angle_z 递增
          Motor_SetPwm(MOTORA, -TURN_ADJUST_PWM);
@@ -242,6 +249,7 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°�
          Car_Stop();
          X_turn_cnt ++;
          distance_init = 1;
+         straight_flag = 1;  // 这行必须要 
          return;
         }
 
@@ -271,7 +279,7 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°�
         return;
     }
 
-    if(straight_flag == 1 && X_turn_cnt == 1) //第一段直线
+    if(straight_flag == 1 && X_turn_cnt == 1) //第一段直线,直道标志且已完成A点第一次原地转向
     {
      float dist_l, dist_r, dist_diff;
      float speed_l, speed_r, corr, err;
@@ -281,6 +289,31 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°�
         Encoder_Data_Clear();
         distance_init = 0;
      }
+
+    /* 里程达到 STOP_DIST_NEAR_TASK_3(120cm以上)：检测到黑线 → 进弧；
+       里程达到 STOP_DIST_FAR_TASK_3(130cm左右上)：还没检测到黑线判为全丢线 → 原地左调（逆时针）找线，直到发现黑线 */
+    dist_l = Encoder_Distance_Get(MOTORA);
+    dist_r = Encoder_Distance_Get(MOTORB);
+    if(dist_l > STOP_DIST_NEAR_TASK_3 && dist_r > STOP_DIST_NEAR_TASK_3 && gray != 0)
+    {
+    
+        
+            bee_flag = 1;
+            arc_lost_cnt = 0;   //进入弯道前清丢线计数，避免残留计数导致刚进弧就误判出弧
+            arc_flag = 1;
+            straight_flag = 0;
+            return;
+    }
+
+    if(dist_l > STOP_DIST_FAR_TASK_3 && dist_r > STOP_DIST_FAR_TASK_3 )
+    {
+            // 原地左转：左轮后退(MOTORA 负)、右轮前进(MOTORB 正) → 逆时针
+            Motor_SetPwm(MOTORA, -LINE_SEARCH_PWM);
+            Motor_SetPwm(MOTORB,  LINE_SEARCH_PWM);
+            return;
+    }
+        
+    
 
     // 1.读取主循环已积分好的航向角（积分统一在 main.c 每10ms做，此处只读）
     angle_z = Angle_Z_Get();
@@ -318,18 +351,10 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°�
     Motor_Set(MOTORA, speed_l, Encoder_Speed_Get(MOTORA));
     Motor_Set(MOTORB, speed_r, Encoder_Speed_Get(MOTORB));
 
-    // 6.停车条件：里程达标且检测到黑线
-    if( dist_l > STOP_DIST_TASK_3  && dist_r > STOP_DIST_TASK_3  && Gray_Data_Get())
-    {
-        Car_Stop();
-        bee_flag = 1;
-        arc_lost_cnt = 0;   //进入弯道前清丢线计数，避免残留计数导致刚进弧就误判出弧
-        arc_flag = 1;
-        straight_flag = 0;
-    }
+    // 6.到点已在此块开头统一处理（有线进弧 / 无线原地找线）
    }
 
-   if(straight_flag == 1 && X_turn_cnt == 2) //第二段直线
+   if(straight_flag == 1 && X_turn_cnt == 2) //第二段直线，直道标志且已完成B点第二次原地转向
     {
      float dist_l, dist_r, dist_diff;
      float speed_l, speed_r, corr, err;
@@ -339,6 +364,29 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°�
         Encoder_Data_Clear();
         distance_init = 0;
      }
+
+    /* 里程达到 STOP_DIST_NEAR_TASK_3(120cm以上)：检测到黑线 → 进弧；
+       里程达到 STOP_DIST_FAR_TASK_3(130cm左右上)：还没检测到黑线判为全丢线 → 原地右调（顺时针）找线，直到发现黑线 */
+    dist_l = Encoder_Distance_Get(MOTORA);
+    dist_r = Encoder_Distance_Get(MOTORB);
+    if(dist_l > STOP_DIST_NEAR_TASK_3 && dist_r > STOP_DIST_NEAR_TASK_3 && gray != 0)
+    {
+    
+        
+            bee_flag = 1;
+            arc_lost_cnt = 0;   //进入弯道前清丢线计数，避免残留计数导致刚进弧就误判出弧
+            arc_flag = 1;
+            straight_flag = 0;
+            return;
+    }
+
+    if(dist_l > STOP_DIST_FAR_TASK_3 && dist_r > STOP_DIST_FAR_TASK_3 )
+    {
+            // 原地右转：左轮前进(MOTORA 正)、右轮后退(MOTORB 负) → 顺时针
+            Motor_SetPwm(MOTORA, -LINE_SEARCH_PWM);
+            Motor_SetPwm(MOTORB,  LINE_SEARCH_PWM);
+            return;
+    }
 
     // 1.读取主循环已积分好的航向角（积分统一在 main.c 每10ms做，此处只读）
     angle_z = Angle_Z_Get();
@@ -376,79 +424,20 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-32°�
     Motor_Set(MOTORA, speed_l, Encoder_Speed_Get(MOTORA));
     Motor_Set(MOTORB, speed_r, Encoder_Speed_Get(MOTORB));
 
-    // 6.停车条件：里程达标且检测到黑线
-    if( dist_l > STOP_DIST_TASK_3  && dist_r > STOP_DIST_TASK_3  && Gray_Data_Get())
-    {
-        Car_Stop();
-        bee_flag = 1;
-        arc_lost_cnt = 0;   //进入弯道前清丢线计数，避免残留计数导致刚进弧就误判出弧
-        arc_flag = 1;
-        straight_flag = 0;
-    }
+    // 6.到点已在此块开头统一处理（有线进弧 / 无线原地找线）
    }
 
-   if(arc_flag == 1) // 圆弧状态机
+   
+   if(arc_flag == 1) // 圆弧状态机：沿用 line_follow.c（按 X_turn_cnt 区分第一/第二段弧）
    {
-    float deviation = 0.0f;
-    float speed_l, speed_r;
-
-    // 各路权重：D1~D8 = LINE_DEV_D1~D8
-    const float weight[8] =
-    {
-        LINE_DEV_D1, LINE_DEV_D2, LINE_DEV_D3, LINE_DEV_D4,
-        LINE_DEV_D5, LINE_DEV_D6, LINE_DEV_D7, LINE_DEV_D8
-    };
-
-    // 各路加权求和：压黑线数据加权计入偏差
-    for(uint8_t i = 0; i < 8; i++)
-    {
-        if(gray & (0x01u << i))
-        {
-            deviation += weight[i];
-        }
-    }
-
-    /* 全程 float 计算，灵敏度由 LINE_DEV_KP 决定，最后交给 Motor_Set 闭环 */
-    speed_l = LINE_SPEED_L + LINE_DEV_KP * deviation;
-    speed_r = LINE_SPEED_R - LINE_DEV_KP * deviation;
-    Motor_Set(MOTORA, speed_l, Encoder_Speed_Get(MOTORA));
-    Motor_Set(MOTORB, speed_r, Encoder_Speed_Get(MOTORB));
-
-    // 全丢黑线：逐帧计数
-    if(!gray)
-    {
-        arc_lost_cnt ++ ;
-        if(arc_lost_cnt >= ARC_LOST_JUDGEMENT &&  fabsf(angle_z) > ANGLE_JUDGEMENT ) 
-        // 第一次出弧，要求积到大约 +150° 以上
-        {
-            arc_finish++;
-            arc_flag = 0;
-            arc_lost_cnt = 0;   //出弧后清零丢线计数，避免残留计数影响下一段弧
-            bee_flag = 1;
-            if(arc_finish == 1 )
-            {
-                straight_flag = 1;   //第一次出弧：随后在 B 点调整航向，再进第二段直线
-            }
-        }
-        else if(arc_lost_cnt >= ARC_LOST_JUDGEMENT && angle_z < (192.0f - ANGLE_JUDGEMENT ))
-        //第二次出弧，要求积到大约 +40° 以下，用 192 而非 180 是放宽角度判定
-        {
-            arc_finish++;
-            arc_flag = 0;
-            arc_lost_cnt = 0;   //出弧后清零丢线计数，避免残留计数影响下一段弧
-            bee_flag = 1;
-            if(arc_finish == 2 )
-            {
-                Car_Stop();
-            }
-        }        
-        
+       // X_turn_cnt==1：C→B 第一段弧（丢线优先左调，fabsf(angle)>ANGLE_JUDGEMENT 出弧）
+       // X_turn_cnt==2：D→A 第二段弧（丢线优先右调，fabsf(angle)<ARC_END_ANGLE 出弧）
+       Line_Follow_Arc(gray, angle_z, (X_turn_cnt == 1) ? LINE_ARC_MODE_TASK3_ARC1 : LINE_ARC_MODE_TASK3_ARC2);
    }
- }
 }
 
 // 任务四：跑 4 圈 Task_3 后停车
-//  Task_3 每完成一圈（第二次出弧并回正到 0° 附近）后计数
+// Task_3 每完成一圈（第二次出弧并回正到 0° 附近）后计数
 void Task_4(void)
 {
     angle_z = Angle_Z_Get();
@@ -460,7 +449,7 @@ void Task_4(void)
         Car_Stop();
         if(task_4_cnt >= TASK_4_LAPS)
         {
-            bee_flag = 1;
+            // 不再额外响：第 4 圈的 A 点已在第二弧出弧处响过，避免同一点连响两次
             Task_x = 0;
             return;
         }
