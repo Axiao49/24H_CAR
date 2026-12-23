@@ -15,7 +15,8 @@ uint8_t gray;               // 灰度数据
 uint8_t straight_flag = 1,  // 直道标志
         straight_init = 1,  // 直道初始化清零标志
         distance_init = 1,  // 里程初始化标志
-        task_4_cnt = 0;     // 任务四计圈
+        task_4_cnt = 0,    // 任务四计圈
+        lower_speed_flag = 0;// 降速标志，X圈直线走到120cm后要降速
 float   angle_z;            // 航向角积分
 
 //圆弧状态 arc_flag/arc_finish/arc_lost_cnt/turn_flag 定义于 line_follow.c，
@@ -284,25 +285,29 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
      float dist_l, dist_r, dist_diff;
      float speed_l, speed_r, corr, err;
      
-     if(distance_init) // 先清一遍里程
+     if(distance_init) // 先清一遍里程，不到120cm左右不降速
      {
         Encoder_Data_Clear();
         distance_init = 0;
+        lower_speed_flag = 0;
      }
 
-    /* 里程达到 STOP_DIST_NEAR_TASK_3(120cm以上)：检测到黑线 → 进弧；
+    /* 里程达到 STOP_DIST_NEAR_TASK_3(110cm左右)：减速更保险，检测到黑线 → 进弧；
        里程达到 STOP_DIST_FAR_TASK_3(130cm左右上)：还没检测到黑线判为全丢线 → 原地左调（逆时针）找线，直到发现黑线 */
     dist_l = Encoder_Distance_Get(MOTORA);
     dist_r = Encoder_Distance_Get(MOTORB);
-    if(dist_l > STOP_DIST_NEAR_TASK_3 && dist_r > STOP_DIST_NEAR_TASK_3 && gray != 0)
+    if(dist_l > STOP_DIST_NEAR_TASK_3 && dist_r > STOP_DIST_NEAR_TASK_3 )
     {
-    
+        lower_speed_flag = 1;
         
-            bee_flag = 1;
-            arc_lost_cnt = 0;   //进入弯道前清丢线计数，避免残留计数导致刚进弧就误判出弧
-            arc_flag = 1;
-            straight_flag = 0;
-            return;
+       if(gray != 0) // 若见线
+       {
+        bee_flag = 1;
+        arc_lost_cnt = 0;   //进入弯道前清丢线计数，避免残留计数导致刚进弧就误判出弧
+        arc_flag = 1;
+        straight_flag = 0;
+        return;
+       }
     }
 
     if(dist_l > STOP_DIST_FAR_TASK_3 && dist_r > STOP_DIST_FAR_TASK_3 )
@@ -321,6 +326,12 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
     // 2.速度
     speed_l = (float)SPEED_L_INIT;
     speed_r = (float)SPEED_R_INIT;
+    if(lower_speed_flag)
+    {
+    speed_l -= LOWER_SPEED;
+    speed_r -= LOWER_SPEED;
+    }
+
 
     /*3.航向角纠偏：以 TASK_3_TURN_ADJUST_ANGLE_A(-30°)为基准
       err = angle_z - 基准：err>0（航向偏逆时针）→ 左加速、右减速；err<0（偏顺时针）→ 左减速、右加速 */
@@ -359,32 +370,36 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
      float dist_l, dist_r, dist_diff;
      float speed_l, speed_r, corr, err;
      
-     if(distance_init) // 先清一遍里程
+     if(distance_init) // 先清一遍里程,不到120cm左右时不要降速
      {
         Encoder_Data_Clear();
         distance_init = 0;
+        lower_speed_flag = 0;
      }
 
-    /* 里程达到 STOP_DIST_NEAR_TASK_3(120cm以上)：检测到黑线 → 进弧；
+    /* 里程达到 STOP_DIST_NEAR_TASK_3(110cm左右)：减速更保险，检测到黑线 → 进弧；
        里程达到 STOP_DIST_FAR_TASK_3(130cm左右上)：还没检测到黑线判为全丢线 → 原地右调（顺时针）找线，直到发现黑线 */
     dist_l = Encoder_Distance_Get(MOTORA);
     dist_r = Encoder_Distance_Get(MOTORB);
-    if(dist_l > STOP_DIST_NEAR_TASK_3 && dist_r > STOP_DIST_NEAR_TASK_3 && gray != 0)
+    if(dist_l > STOP_DIST_NEAR_TASK_3 && dist_r > STOP_DIST_NEAR_TASK_3 )
     {
-    
+        lower_speed_flag = 1;
+        if(gray != 0) // 若见线
+        {
+        bee_flag = 1;
+        arc_lost_cnt = 0;   //进入弯道前清丢线计数，避免残留计数导致刚进弧就误判出弧
+        arc_flag = 1;
+        straight_flag = 0;
+        return;
+        }    
         
-            bee_flag = 1;
-            arc_lost_cnt = 0;   //进入弯道前清丢线计数，避免残留计数导致刚进弧就误判出弧
-            arc_flag = 1;
-            straight_flag = 0;
-            return;
     }
 
     if(dist_l > STOP_DIST_FAR_TASK_3 && dist_r > STOP_DIST_FAR_TASK_3 )
     {
             // 原地右转：左轮前进(MOTORA 正)、右轮后退(MOTORB 负) → 顺时针
-            Motor_SetPwm(MOTORA, -LINE_SEARCH_PWM);
-            Motor_SetPwm(MOTORB,  LINE_SEARCH_PWM);
+            Motor_SetPwm(MOTORA, LINE_SEARCH_PWM);
+            Motor_SetPwm(MOTORB, -LINE_SEARCH_PWM);
             return;
     }
 
@@ -392,8 +407,14 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
     angle_z = Angle_Z_Get();
 
     // 2.速度
+
     speed_l = (float)SPEED_L_INIT;
     speed_r = (float)SPEED_R_INIT;
+    if(lower_speed_flag)
+    {
+    speed_l -= LOWER_SPEED;
+    speed_r -= LOWER_SPEED;
+    }
 
     /*3.航向角纠偏：以 TASK_3_TURN_ADJUST_ANGLE_B(+211°)为基准
       err = angle_z - 基准：err>0（航向偏逆时针）→ 左加速、右减速；err<0（偏顺时针）→ 左减速、右加速 */
