@@ -2,29 +2,30 @@
 #define _USER_PARAMS_H_
 
 #include "main.h"
-#define LOWER_SPEED 50.0f  // 降速
 
-// 循迹基础速度（左/右）与偏差系数：偏差越大左右轮速差越大
-#define LINE_SPEED_L       50.0f
-#define LINE_SPEED_R       50.0f
-#define LINE_DEV_KP         7.0f
+/* 速度宏 */
+#define LOWER_SPEED 20.0f     // 降速
+#define LINE_SPEED_L   40.0f  // 左轮循迹基础速度
+#define LINE_SPEED_R   40.0f  // 右轮循迹基础速度
+#define LINE_DEV_KP  6.0f     // 左右轮速度偏差比例系数
+#define SPEED_L_INIT 60.0f    // 左轮直线基础速度
+#define SPEED_R_INIT 59.0f    // 右轮直线基础速度
 
-#define SPEED_L_INIT 90.0f // 左轮基础速度
-#define SPEED_R_INIT 89.0f // 右轮基础速度
-#define STOP_DIST_NEAR_TASK_1      90.0f  // 任务1 短距离判据，结合黑线判断
-#define STOP_DIST_FAR_TASK_1       110.0f // 任务1 长距离判据，找不到黑线，被迫停车
-#define STOP_DIST_NEAR_TASK_3      113.0f // 任务3 短距离判据，结合黑线判断
-#define STOP_DIST_FAR_TASK_3       128.0f // 任务3 直线距离判据，这个长度无线就要原地转找线
-
-#define ANGLE_JUDGEMENT 152.0f // 圆弧上的的积分航向角判据（第一段弧出弧：fabsf(angle) > 它）
+/* 距离判据宏 */
+#define STOP_DIST_NEAR_TASK_1      90.0f   // 任务1 短距离判据，结合黑线判断
+#define STOP_DIST_FAR_TASK_1       113.0f  // 任务1 长距离判据，若找不到黑线，则停车
+#define STOP_DIST_NEAR_TASK_3      110.0f  // 任务3 短距离判据(降速)，结合黑线判断
+#define STOP_DIST_FAR_TASK_3       127.0f  // 任务3 直线距离判据，这个长度找不到黑线则原地转找线
+ 
+/* 角度宏 */
+#define ANGLE_JUDGEMENT 145.0f // 圆弧上的的积分航向角判据（第一段弧出弧：fabsf(angle) > 它）
 #define ARC_END_ANGLE   45.0f  // 第二段弧出弧角度判据（Task_3 D→A：积分角回到 < 它）
 // 第一次出弧后的车身右转调整：原地缓慢右转，直到积分航向角达到这个度数，不用180°是防止车跑到外面去了
 #define TASK_1_TURN_ADJUST_ANGLE   (-178.0f)
-// 原地转角大小(A,B)
-#define TASK_3_TURN_ADJUST_ANGLE_A  (-29.0f)
-#define TASK_3_TURN_ADJUST_ANGLE_B  (210.0f)
+// X圈原地转角大小(A,B)
+#define TASK_3_TURN_ADJUST_ANGLE_A  (-28.0f)
+#define TASK_3_TURN_ADJUST_ANGLE_B  (211.0f)
 
-/*Device - motor*/
 /*电机A驱动左轮*/
 #define MOTORA 1
 // AIN1，控制左轮正转，向前
@@ -33,8 +34,6 @@
 // AIN2，控制左轮反转，向后
 #define MOTOR_L_IN2_PORT GPIOB
 #define MOTOR_L_IN2_PIN GPIO_PIN_15
-// 直线基础速度(cm/s)。闭环下左右取相同值，靠角度环纠偏；若机械上确有跑偏，可单独微调其中一路
-
 
 /*电机B驱动右轮*/
 #define MOTORB 2
@@ -45,12 +44,8 @@
 #define MOTOR_R_IN2_PORT GPIOB
 #define MOTOR_R_IN2_PIN GPIO_PIN_12
 
-
-
 /*PWM arr*/
-#define Motor_Pwm_Arr (7200-1) // 寄存器自动重装载值，一个pwm周期
-
-
+#define Motor_Pwm_Arr (7200-1) // 寄存器自动重装载值，一个PWM周期
 
 /*Device - encoder*/
 /*电机转一圈的脉冲数*/
@@ -59,15 +54,12 @@
 #define ENCODER_Ratio 10.0f
 /*轮子转一圈的脉冲数=电机转一圈脉冲数*减速比*4(编码器四倍频)*/
 #define ENCODER_PerRound_Pulse (ENCODER_Lines*ENCODER_Ratio*4)
-
 /*轮子直径6.5cm*/
 #define WHEEL_D 6.5f
 /*轮子周长=轮子直径*π*/
 #define WHEEL_C (WHEEL_D*3.1415926f)
-
 /*编码器脉冲时间10ms,后续根据实际情况调整*/
 #define ENCODER_PulseTime 0.01f
-
 /* 主循环周期（ms） */
 #define Period 10.0f
 
@@ -76,7 +68,7 @@
 #define GYRO_Z_SENSITIVITY  65.5f
 /*Z 轴角度积分周期（ms）及积分步长（s）*/
 #define ANGLE_Z_PERIOD_MS   10
-#define ANGLE_Z_DT_S        (ANGLE_Z_PERIOD_MS / 1000.0f)
+#define ANGLE_Z_DT_S        (ANGLE_Z_PERIOD_MS / 1000.0f) // 每次角度积分时间： 10/1000 秒 
 /*上电零偏校准采样次数*/
 #define SAMPLE_COUNT        300
 /*Z 轴角速度一阶低通滤波权重 α（0~1）：小则平滑，大则跟随快*/
@@ -89,8 +81,6 @@
 /*左右轮里程差纠偏死区（cm）与纠偏系数*/
 #define DIST_DEADZONE       1.5f
 #define DIST_KP             1.7f
-/*停车里程阈值（cm）*/
-
 
 /*Control - line follow（弯道灰度循迹）*/
 /*D1~D8 权重：左负右正；权重不一定要对称，后期调试可改
@@ -104,17 +94,18 @@
 #define LINE_DEV_D7         ( 4.0f)
 #define LINE_DEV_D8         ( 6.0f)
 
-
 /*丢线判据*/
-#define ARC_LOST_JUDGEMENT   8 // 丢线帧数
-#define LINE_LOST_STOP_JUDGEMENT 20 // 连续这么多帧丢线就要停车，重新识别
+#define ARC_LOST_JUDGEMENT   7       // 丢线帧数
+#define LINE_LOST_STOP_JUDGEMENT 15  // 连续这么多帧丢线就要停车，重新识别
 #define LINE_SEARCH_RIGHT_FRAMES 200 // 严重丢线后先原地右调的帧数，仍找不到线再改左调
-#define LINE_SEARCH_PWM     20.0f    // 严重丢线原地找线的占空比
-#define LINE_LOST_SPEED  20.0f  // 丢线时减速调整
+#define LINE_SEARCH_PWM    20.0f     // 严重丢线原地找线的占空比
+#define LINE_LOST_SPEED  20.0f       // 丢线时速度调整
 
-#define TURN_ADJUST_PWM     20.0f
+#define TURN_ADJUST_PWM     20.0f // 原地转向速度
+
 // 任务四：连续跑 Task_3（X 圈）的圈数，跑满后停车*/
 #define TASK_4_LAPS         4
+
 /*Control - speed PI*/
 #define SPEED_KP            1.7f
 #define SPEED_KI_L          0.11f
@@ -131,7 +122,6 @@
 
 /*任务调度：当前任务号（定义于 main.c），指令 T1~T4 用于切换 */
 extern uint8_t Task_x;
-
 
 /*Device - Gray*/
 /*灰度传感器 D1-8 引脚*/
@@ -158,7 +148,6 @@ extern uint8_t Task_x;
 
 #define D8_Port GPIOB
 #define D8_Pin GPIO_PIN_1
-
 
 /*Device - mpu6050*/
 /*MPU6050 I2C*/
@@ -198,7 +187,6 @@ extern uint8_t Task_x;
 /*I积分项输出限幅*/
 #define SPEED_I_UPLIMIT 100.0f
 #define SPEED_I_LOWLIMIT (-100.0f)
-
 
 #endif
 

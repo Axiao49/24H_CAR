@@ -132,7 +132,8 @@ int main(void)
   bsp_motor_pwm_Init();
   BlueTooth_Init();
   MPU_Init();
-  HAL_TIM_Base_Start_IT(&htim2); 
+  HAL_TIM_Base_Start_IT(&htim2);
+  HAL_Delay(500); // 电源启动消抖 
   GyroZ_Bias_Calibrate(SAMPLE_COUNT);
   //开机要水平静置，等待采样去偏，蜂鸣器响后才能下一步
   bee_flag=1;//零偏采样提示
@@ -147,7 +148,7 @@ int main(void)
   {
      Data_Analyse();//不管怎样，要保证蓝牙最先执行，接受最新指令
      
-     now=HAL_GetTick();
+     now = HAL_GetTick();
 
      /* 每 10ms 更新一次编码器速度与MPU6050数据，与 ENCODER_PulseTime=0.01f  对应 */
      
@@ -163,12 +164,12 @@ int main(void)
 
      //只要令 bee_flag = 1或发送 BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
      
-     if(bee_flag==1) bee_start();
+     if(bee_flag == 1)  bee_start();
      
-     if(now-bee_tick>=BEE_MS&&bee_WaitToStop==1)  bee_stop();
+     if(now-bee_tick >= BEE_MS&&bee_WaitToStop==1)   bee_stop();
 
      /* 每 BT_REPORT_MS 回传一次灰度，速度等数据 */
-      if(now-Uart_BT_Tick>=BT_REPORT_MS)
+      if(now-Uart_BT_Tick >= BT_REPORT_MS)
      {
          Uart_BT_Tick=now;
          BT_SendString();

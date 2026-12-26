@@ -85,6 +85,8 @@ void Car_Stop(void)
 {
     __HAL_TIM_SET_COMPARE(&htim1,TIM_CHANNEL_1,0);
     __HAL_TIM_SET_COMPARE(&htim1,TIM_CHANNEL_4,0);
+    Speed_PI_Reset(&Speed_PI_L);
+    Speed_PI_Reset(&Speed_PI_R);
 }
 
 // 函数：用 PI 的电机设置，PI 全程 float，最后写电机时才强转 int

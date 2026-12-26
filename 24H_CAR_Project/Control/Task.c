@@ -46,6 +46,8 @@ static void Task_Lap_Reset(void)
 
     Encoder_Data_Clear();
     GyroZ_Filter_Clear();
+    Speed_PI_Reset(&Speed_PI_L);
+    Speed_PI_Reset(&Speed_PI_R);
 }
 
 // 函数：复位所有任务状态，使任务可以重复下发执行，在 uart.c 收到 T1~T4 指令时调用
@@ -74,7 +76,7 @@ void Task_1(void)
       angle_z>死区 正值（逆时针偏）→ 左加速、右减速  负值（顺时针偏）→ 左减速、右加速 */
     if(fabsf(angle_z) > ANGLE_DEADZONE)//注意浮点数要用fabsf
     {
-        corr = ANGLE_KP * angle_z-ANGLE_DEADZONE * (angle_z > 0 ? 1.0f : -1.0f); //根据偏差方向调整符号
+        corr = ANGLE_KP * (angle_z - ANGLE_DEADZONE * (angle_z > 0 ? 1.0f : -1.0f)); //根据偏差方向减去死区，避免边界跳变
         speed_l += corr;
         speed_r -= corr;
     }
@@ -165,8 +167,8 @@ void Task_2(void)
         Task_1();
     }
 
-    // Task_1 到达终点会令 Task_x=0，任务号要回到 2，并切入弯道
-    if(!Task_x)
+    // Task_1 到达终点会令 Task_x = 0，任务号要回到 2，并切入弯道
+    if(Task_x == 0)
     {
         Task_x = 2;
         straight_flag = 0;
@@ -187,9 +189,9 @@ void Task_2(void)
         }
         else
         {
-        // 单轮缓慢前进找线
+        // 缓慢前进左调找线
         Motor_SetPwm(MOTORA,  TURN_ADJUST_PWM);
-        Motor_SetPwm(MOTORB, 0);
+        Motor_SetPwm(MOTORB, TURN_ADJUST_PWM - 10.0f );
         }
     return;
     }
@@ -285,7 +287,7 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
      float dist_l, dist_r, dist_diff;
      float speed_l, speed_r, corr, err;
      
-     if(distance_init) // 先清一遍里程，不到120cm左右不降速
+     if(distance_init) // 先清一遍里程,起先不降速
      {
         Encoder_Data_Clear();
         distance_init = 0;
@@ -293,7 +295,7 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
      }
 
     /* 里程达到 STOP_DIST_NEAR_TASK_3(110cm左右)：减速更保险，检测到黑线 → 进弧；
-       里程达到 STOP_DIST_FAR_TASK_3(130cm左右上)：还没检测到黑线判为全丢线 → 原地左调（逆时针）找线，直到发现黑线 */
+       里程达到 STOP_DIST_FAR_TASK_3(120cm左右)：还没检测到黑线判为全丢线 → 原地左调（逆时针）找线，直到发现黑线 */
     dist_l = Encoder_Distance_Get(MOTORA);
     dist_r = Encoder_Distance_Get(MOTORB);
     if(dist_l > STOP_DIST_NEAR_TASK_3 && dist_r > STOP_DIST_NEAR_TASK_3 )
@@ -312,8 +314,8 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
 
     if(dist_l > STOP_DIST_FAR_TASK_3 && dist_r > STOP_DIST_FAR_TASK_3 )
     {
-            // 原地左转：左轮后退(MOTORA 负)、右轮前进(MOTORB 正) → 逆时针
-            Motor_SetPwm(MOTORA, -LINE_SEARCH_PWM);
+            // 原地左转,逆时针
+            Motor_SetPwm(MOTORA,  LINE_SEARCH_PWM - 10.0f);
             Motor_SetPwm(MOTORB,  LINE_SEARCH_PWM);
             return;
     }
@@ -370,7 +372,7 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
      float dist_l, dist_r, dist_diff;
      float speed_l, speed_r, corr, err;
      
-     if(distance_init) // 先清一遍里程,不到120cm左右时不要降速
+     if(distance_init) // 先清一遍里程,不到110cm左右时不降速
      {
         Encoder_Data_Clear();
         distance_init = 0;
@@ -397,9 +399,9 @@ void Task_3(void) // 实测X圈转角：A点起步右调车身：积分到-30°�
 
     if(dist_l > STOP_DIST_FAR_TASK_3 && dist_r > STOP_DIST_FAR_TASK_3 )
     {
-            // 原地右转：左轮前进(MOTORA 正)、右轮后退(MOTORB 负) → 顺时针
+            // 原地右转,顺时针
             Motor_SetPwm(MOTORA, LINE_SEARCH_PWM);
-            Motor_SetPwm(MOTORB, -LINE_SEARCH_PWM);
+            Motor_SetPwm(MOTORB, LINE_SEARCH_PWM - 10.0f);
             return;
     }
 

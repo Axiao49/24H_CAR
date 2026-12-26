@@ -7,7 +7,7 @@
 #include "stdlib.h"
 
 uint8_t mpudata_buffer [14]={0};//接收数据的数组
-int8_t mpuRe_fin=0;//接收完成标志位
+volatile int8_t mpuRe_fin=0;//接收完成标志位
 
 typedef struct 
 {

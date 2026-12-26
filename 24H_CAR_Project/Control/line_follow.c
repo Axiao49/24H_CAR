@@ -140,8 +140,7 @@ void Line_Follow_Arc(uint8_t gray, float angle, uint8_t mode)
         return;
     }
 
-    // 2.严重丢线（靠上次偏差也修不回来了）：原地找线
-    //    先按优先方向转 LINE_SEARCH_RIGHT_FRAMES 帧，仍找不到再反向，直到重新压线
+    // 2.严重丢线（靠上次偏差也修不回来了）,先按优先方向转 LINE_SEARCH_RIGHT_FRAMES 帧，仍找不到再反向，直到重新压线
     if(!line_ok && arc_lost_cnt >= LINE_LOST_STOP_JUDGEMENT)
     {
         if(line_search_phase == 0)
@@ -154,13 +153,13 @@ void Line_Follow_Arc(uint8_t gray, float angle, uint8_t mode)
         {
             if(prefer_left)
             {
-                // 原地左转（逆时针）：左轮后退(MOTORA 负)、右轮前进(MOTORB 正)
+                // 原地左转（逆时针）
                 Motor_SetPwm(MOTORA, -LINE_SEARCH_PWM);
                 Motor_SetPwm(MOTORB,  LINE_SEARCH_PWM);
             }
             else
             {
-                // 原地右转（顺时针）：左轮前进(MOTORA 正)、右轮后退(MOTORB 负)
+                // 原地右转（顺时针）
                 Motor_SetPwm(MOTORA,  LINE_SEARCH_PWM);
                 Motor_SetPwm(MOTORB, -LINE_SEARCH_PWM);
             }
@@ -174,13 +173,13 @@ void Line_Follow_Arc(uint8_t gray, float angle, uint8_t mode)
         {
             if(prefer_left)
             {
-                // 优先是左、这里反向：原地右转
+                // 优先是左、这里反向,右转
                 Motor_SetPwm(MOTORA,  LINE_SEARCH_PWM);
                 Motor_SetPwm(MOTORB, -LINE_SEARCH_PWM);
             }
             else
             {
-                // 优先是右、这里反向：原地左转
+                // 优先是右、这里反向,左转
                 Motor_SetPwm(MOTORA, -LINE_SEARCH_PWM);
                 Motor_SetPwm(MOTORB,  LINE_SEARCH_PWM);
             }
