@@ -1,11 +1,10 @@
-#ifndef _APP_APP_H_
-#define _APP_APP_H_
+#ifndef APP_APP_H
+#define APP_APP_H
 
 #include "main.h"
+#include "pid.h"
 
-void Speed_Control(Speed_PI *pi,float target_speed);
-void Speed_Task (float target_speed);
-
-
+void control_speed(speed_pi_t *pi, float target_speed);
+void run_speed_task(float target_speed);
 
 #endif

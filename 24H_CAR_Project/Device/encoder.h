@@ -1,14 +1,12 @@
-#ifndef _DEVICE_ENCODER_H_
-#define _DEVICE_ENCODER_H_
+#ifndef DEVICE_ENCODER_H
+#define DEVICE_ENCODER_H
 
 #include "main.h"
 
-
-
-void Encoder_Data_Update(void);
-void Encoder_Data_Clear(void);
-float Encoder_Speed_Get(int Motor);
-float Encoder_Distance_Get(int Motor);
-void Encoder_Test(void);
+void update_encoder_data(void);
+void clear_encoder_data(void);
+float get_encoder_speed(int motor);
+float get_encoder_distance(int motor);
+void test_encoder(void);
 
 #endif

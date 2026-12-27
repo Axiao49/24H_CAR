@@ -1,10 +1,8 @@
-#ifndef _BSP_PWM_H_
-#define _BSP_PWM_H_
+#ifndef BSP_PWM_H
+#define BSP_PWM_H
 
 #include "main.h"
 
-
-void bsp_motor_pwm_Init(void);
-
+void init_bsp_motor_pwm(void);
 
 #endif

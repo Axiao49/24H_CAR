@@ -5,21 +5,15 @@
 #include "pid.h"
 #include "uart.h"
 
-
-
-
-/*函数：给串口发TS命令用的。什么时候用不上就可以去掉
-void Speed_Task (float TS)
+/* 函数：给串口发 TS 命令用的，什么时候用不上就可以去掉
+void run_speed_task(float target_speed)
 {
-
-    if(Enable_flag !=1)
+    if(enable_flag != 1)
     {
         return;
     }
 
-    Speed_Control(&Speed_PI_L,TS);
-    Speed_Control(&Speed_PI_R,TS);
-
-
+    control_speed(&speed_pi_l, target_speed);
+    control_speed(&speed_pi_r, target_speed);
 }
 */

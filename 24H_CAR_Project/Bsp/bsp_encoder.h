@@ -1,9 +1,8 @@
-#ifndef _BSP_ENCODER_H_
-#define _BSP_ENCODER_H_
+#ifndef BSP_ENCODER_H
+#define BSP_ENCODER_H
 
 #include "main.h"
 
-void bsp_encoder_start(void);
-
+void start_bsp_encoder(void);
 
 #endif

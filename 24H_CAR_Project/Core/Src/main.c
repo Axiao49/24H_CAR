@@ -68,13 +68,12 @@
 
 /* Private variables ---------------------------------------------------------*/
 
-/* USER CODE BEGIN PV */  
+/* USER CODE BEGIN PV */
 
 // 主循环用到的时基和任务状态机变量
+uint32_t uart_bt_tick = 0, period_tick = 0, now = 0;
 
-uint32_t Uart_BT_Tick=0,Period_Tick=0,now=0;
-
-uint8_t Task_x = 0;
+uint8_t task_x = 0;
 
 /* USER CODE END PV */
 
@@ -126,57 +125,52 @@ int main(void)
   MX_USART1_UART_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  Bee_Init();
-  bsp_encoder_start();
-  OLED_Init();
-  bsp_motor_pwm_Init();
-  BlueTooth_Init();
-  MPU_Init();
+  init_bee();
+  start_bsp_encoder();
+  init_oled();
+  init_bsp_motor_pwm();
+  init_bluetooth();
+  init_mpu6050();
   HAL_TIM_Base_Start_IT(&htim2);
-  HAL_Delay(500); // 电源启动消抖 
-  GyroZ_Bias_Calibrate(SAMPLE_COUNT);
-  //开机要水平静置，等待采样去偏，蜂鸣器响后才能下一步
-  bee_flag=1;//零偏采样提示
-  Speed_PI_Init(&Speed_PI_L,MOTORA,SPEED_KP,SPEED_KI_L,SPEED_FIL_WEIGHT);
-  Speed_PI_Init(&Speed_PI_R,MOTORB,SPEED_KP,SPEED_KI_R,SPEED_FIL_WEIGHT);
+  HAL_Delay(500); // 电源启动消抖
+  calibrate_gyro_z_bias(SAMPLE_COUNT);
+  // 开机要水平静置，等待采样去偏，蜂鸣器响后才能下一步
+  bee_flag = 1; // 零偏采样提示
+  init_speed_pi(&speed_pi_l, MOTOR_A, SPEED_KP, SPEED_KI_L, SPEED_FIL_WEIGHT);
+  init_speed_pi(&speed_pi_r, MOTOR_B, SPEED_KP, SPEED_KI_R, SPEED_FIL_WEIGHT);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  
   while (1)
   {
-     Data_Analyse();//不管怎样，要保证蓝牙最先执行，接受最新指令
-     
+     analyse_uart_data(); // 不管怎样，要保证蓝牙最先执行，接收最新指令
+
      now = HAL_GetTick();
 
-     /* 每 10ms 更新一次编码器速度与MPU6050数据，与 ENCODER_PulseTime=0.01f  对应 */
-     
-     if(now-Period_Tick >= Period )
+     /* 每 10ms 更新一次编码器速度与 MPU6050 数据，与 ENCODER_PULSE_TIME = 0.01f 对应 */
+     if (now - period_tick >= PERIOD_MS)
      {
-       Period_Tick=now;
-       Encoder_Data_Update();
-       MPU_RawData();
-       //全局积分航向角，每10ms一次，步长恒定0.01s，任务与回传只读不积分，方便调用也保证精度
-       GyroZ_Integrate(Gyro_Z_Filter((float)Mpu_Data.Gyro_Z), GyroZ_Bias_Get());
-       Switch_Task(Task_x);
+       period_tick = now;
+       update_encoder_data();
+       update_mpu_raw_data();
+       // 全局积分航向角，每 10ms 一次，步长恒定 0.01s，任务与回传只读不积分，方便调用也保证精度
+       integrate_gyro_z(filter_gyro_z((float)mpu_data.gyro_z), get_gyro_z_bias());
+       switch_task(task_x);
      }
 
-     //只要令 bee_flag = 1或发送 BEE，蜂鸣器响500ms,不阻塞，Stop标志位闲着没事写出来的
-     
-     if(bee_flag == 1)  bee_start();
-     
-     if(now-bee_tick >= BEE_MS&&bee_WaitToStop==1)   bee_stop();
+     // 只要令 bee_flag = 1 或发送 BEE，蜂鸣器响 500ms，不阻塞
+     if (bee_flag == 1) start_bee();
 
-     /* 每 BT_REPORT_MS 回传一次灰度，速度等数据 */
-      if(now-Uart_BT_Tick >= BT_REPORT_MS)
+     if (now - bee_tick >= BEE_MS && bee_wait_to_stop == 1) stop_bee();
+
+     /* 每 BT_REPORT_MS 回传一次当前航向角等状态数据 */
+     if (now - uart_bt_tick >= BT_REPORT_MS)
      {
-         Uart_BT_Tick=now;
-         BT_SendString();
+         uart_bt_tick = now;
+         send_bt_string();
      }
-    
-     
- 
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

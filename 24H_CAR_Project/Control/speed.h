@@ -1,8 +1,6 @@
-#ifndef _CONTROL_SPEED_H_
-#define _CONTROL_SPEED_H_
+#ifndef CONTROL_SPEED_H
+#define CONTROL_SPEED_H
 
 #include "main.h"
-
-
 
 #endif

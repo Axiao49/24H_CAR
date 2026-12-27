@@ -1,16 +1,14 @@
-#ifndef _DEVICE_UART_H_
-#define _DEVICE_UART_H_
+#ifndef DEVICE_UART_H
+#define DEVICE_UART_H
 
 #include "main.h"
 #include "usart.h"
 
+void init_bluetooth(void);
+void analyse_uart_data(void);
+void send_bt_string(void);
 
-void BlueTooth_Init(void);
-void Data_Analyse(void);   
-void BT_SendString(void);
-extern volatile uint8_t Enable_flag;
-extern volatile float Target_Speed;
-
-
+extern volatile uint8_t enable_flag;
+extern volatile float target_speed;
 
 #endif
